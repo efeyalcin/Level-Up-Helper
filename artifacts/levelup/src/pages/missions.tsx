@@ -1,0 +1,126 @@
+import { useState } from 'react';
+import { useLevelUp } from '@/hooks/use-level-up';
+import { MobileLayout } from '@/components/mobile-layout';
+import { MissionCard } from '@/components/mission-card';
+import { ROLES } from '@/lib/game-data';
+import { cn } from '@/lib/utils';
+import { motion, AnimatePresence } from 'framer-motion';
+
+export default function Missions() {
+  const { 
+    state, 
+    setActiveRole,
+    getActiveDailyMissions,
+    getActiveWeeklyMissions,
+    getActiveChallenges,
+    completeMission,
+    isMissionCompleted
+  } = useLevelUp();
+
+  const [activeTab, setActiveTab] = useState<'daily' | 'weekly' | 'challenges'>('daily');
+
+  const activeRoleData = ROLES.find(r => r.id === state.activeRole);
+
+  const getMissionsForTab = () => {
+    switch(activeTab) {
+      case 'daily': return getActiveDailyMissions();
+      case 'weekly': return getActiveWeeklyMissions();
+      case 'challenges': return getActiveChallenges();
+      default: return [];
+    }
+  };
+
+  const missions = getMissionsForTab();
+
+  return (
+    <MobileLayout>
+      <div className="px-6 pt-12 pb-6 flex flex-col h-full">
+        
+        <header className="mb-6">
+          <h2 className="text-3xl font-display font-bold text-white text-glow mb-2">Quest Log</h2>
+          <p className="text-muted-foreground text-sm">Select a role and find your next objective.</p>
+        </header>
+
+        {/* Role Filter */}
+        {state.selectedRoles.length > 1 && (
+          <div className="mb-6 flex gap-2 overflow-x-auto pb-2 no-scrollbar snap-x">
+            {state.selectedRoles.map(roleId => {
+              const role = ROLES.find(r => r.id === roleId);
+              if (!role) return null;
+              const isActive = state.activeRole === roleId;
+              
+              return (
+                <button
+                  key={roleId}
+                  onClick={() => setActiveRole(roleId)}
+                  className={cn(
+                    "snap-start shrink-0 flex items-center gap-2 px-4 py-2 rounded-full border transition-all",
+                    isActive 
+                      ? "bg-white/10 border-white/20 text-white" 
+                      : "bg-transparent border-white/5 text-muted-foreground hover:text-white"
+                  )}
+                >
+                  <role.icon className="w-4 h-4" />
+                  <span className="text-sm font-medium">{role.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Tabs */}
+        <div className="flex p-1 bg-black/40 rounded-xl mb-6 border border-white/5">
+          {(['daily', 'weekly', 'challenges'] as const).map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={cn(
+                "flex-1 py-2 text-sm font-bold uppercase tracking-wider rounded-lg transition-all capitalize",
+                activeTab === tab 
+                  ? "bg-white/10 text-white shadow-sm" 
+                  : "text-muted-foreground hover:text-white"
+              )}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+
+        {/* Info banner */}
+        <div className="mb-6 text-xs text-center text-muted-foreground/80 bg-white/5 py-2 rounded-lg border border-white/5">
+          {activeTab === 'daily' && "Daily quests reset every midnight."}
+          {activeTab === 'weekly' && "Weekly quests reset every Monday."}
+          {activeTab === 'challenges' && "Challenges can only be completed once."}
+        </div>
+
+        {/* Mission List */}
+        <div className="flex-1 space-y-3">
+          <AnimatePresence mode="popLayout">
+            {missions.length === 0 ? (
+              <motion.div 
+                initial={{ opacity: 0 }} 
+                animate={{ opacity: 1 }} 
+                className="text-center py-12 text-muted-foreground"
+              >
+                No missions found.
+              </motion.div>
+            ) : (
+              missions.map((mission) => {
+                const isCompleted = isMissionCompleted(mission.id, mission.type);
+                return (
+                  <MissionCard 
+                    key={mission.id}
+                    mission={mission}
+                    isCompleted={isCompleted}
+                    onComplete={() => completeMission(mission, state.activeRole)}
+                  />
+                );
+              })
+            )}
+          </AnimatePresence>
+        </div>
+
+      </div>
+    </MobileLayout>
+  );
+}

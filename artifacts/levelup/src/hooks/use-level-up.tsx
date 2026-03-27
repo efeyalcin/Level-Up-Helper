@@ -1,45 +1,69 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { RoleType, MISSIONS, Mission } from '@/lib/missions';
-import { format } from 'date-fns';
+import { Mission, Role, MissionType, ROLES, getLevelFromXP, getXPProgress, getTitle, XP_PER_LEVEL } from '@/lib/game-data';
+import { format, startOfWeek, differenceInCalendarDays, parseISO } from 'date-fns';
 import confetti from 'canvas-confetti';
 import { useToast } from './use-toast';
 
-interface CompletedHistory {
+export interface RoleProgress {
+  xp: number;
+  level: number;
+  skillXP: Record<string, number>;
+}
+
+export interface CompletedMission {
   id: string;
   missionId: string;
+  roleId: string;
   text: string;
   xp: number;
+  type: MissionType;
+  skill: string;
   date: string;
   timestamp: number;
 }
 
-interface AppState {
+export interface AppState {
   name: string;
-  role: RoleType | null;
-  totalXP: number;
-  completedToday: string[];
-  history: CompletedHistory[];
+  selectedRoles: string[];
+  activeRole: string;
+  globalXP: number;
+  roleProgress: Record<string, RoleProgress>;
+  completedMissions: string[];
+  history: CompletedMission[];
+  streak: number;
   lastActiveDate: string;
+  streakFreezes: number;
 }
 
 const DEFAULT_STATE: AppState = {
   name: '',
-  role: null,
-  totalXP: 0,
-  completedToday: [],
+  selectedRoles: [],
+  activeRole: '',
+  globalXP: 0,
+  roleProgress: {},
+  completedMissions: [],
   history: [],
+  streak: 0,
   lastActiveDate: '',
+  streakFreezes: 0,
 };
 
 interface LevelUpContextType {
   state: AppState;
   isLoaded: boolean;
-  currentLevel: number;
-  xpProgress: number;
-  dailyMissions: Mission[];
+  globalLevel: number;
+  globalXPProgress: number;
+  currentTitle: string;
   setName: (name: string) => void;
-  setRole: (role: RoleType) => void;
-  completeMission: (mission: Mission) => void;
+  setSelectedRoles: (roleIds: string[]) => void;
+  setActiveRole: (roleId: string) => void;
+  completeMission: (mission: Mission, roleId: string) => void;
+  getMissionKey: (missionId: string, type: MissionType) => string;
+  isMissionCompleted: (missionId: string, type: MissionType) => boolean;
+  getRoleProgress: (roleId: string) => RoleProgress;
+  getActiveDailyMissions: () => Mission[];
+  getActiveWeeklyMissions: () => Mission[];
+  getActiveChallenges: () => Mission[];
   resetProgress: () => void;
 }
 
@@ -50,40 +74,70 @@ export function LevelUpProvider({ children }: { children: React.ReactNode }) {
   const [isLoaded, setIsLoaded] = useState(false);
   const { toast } = useToast();
 
-  // Load state from local storage on mount
   useEffect(() => {
-    const saved = localStorage.getItem('levelup_state');
+    const saved = localStorage.getItem('levelup_state_v2');
     const today = format(new Date(), 'yyyy-MM-dd');
     
     if (saved) {
       const parsed = JSON.parse(saved) as AppState;
-      // Daily reset logic
-      if (parsed.lastActiveDate !== today) {
-        parsed.completedToday = [];
-        parsed.lastActiveDate = today;
+      
+      // Calculate streak logic based on dates
+      if (parsed.lastActiveDate) {
+        const lastActive = parseISO(parsed.lastActiveDate);
+        const todayDate = parseISO(today);
+        const diff = differenceInCalendarDays(todayDate, lastActive);
+        
+        if (diff > 1) {
+          // Missed a day, streak resets
+          parsed.streak = 0;
+        }
       }
+      
       setState(parsed);
     } else {
-      setState({ ...DEFAULT_STATE, lastActiveDate: today });
+      // Try to migrate from v1
+      const oldSaved = localStorage.getItem('levelup_state');
+      if (oldSaved) {
+        const oldParsed = JSON.parse(oldSaved);
+        setState({
+          ...DEFAULT_STATE,
+          name: oldParsed.name || '',
+          lastActiveDate: format(new Date(), 'yyyy-MM-dd')
+        });
+      } else {
+        setState({ ...DEFAULT_STATE, lastActiveDate: today });
+      }
     }
     setIsLoaded(true);
   }, []);
 
-  // Save state to local storage whenever it changes
   useEffect(() => {
     if (isLoaded) {
-      localStorage.setItem('levelup_state', JSON.stringify(state));
+      localStorage.setItem('levelup_state_v2', JSON.stringify(state));
     }
   }, [state, isLoaded]);
 
   const setName = (name: string) => setState(prev => ({ ...prev, name }));
   
-  const setRole = (role: RoleType) => setState(prev => ({ ...prev, role }));
+  const setSelectedRoles = (roleIds: string[]) => {
+    setState(prev => {
+      const roleProgress = { ...prev.roleProgress };
+      roleIds.forEach(id => {
+        if (!roleProgress[id]) {
+          roleProgress[id] = { xp: 0, level: 1, skillXP: {} };
+        }
+      });
+      return { ...prev, selectedRoles: roleIds, roleProgress };
+    });
+  };
 
-  const currentLevel = Math.floor(state.totalXP / 100) + 1;
-  const xpProgress = state.totalXP % 100;
+  const setActiveRole = (activeRole: string) => setState(prev => ({ ...prev, activeRole }));
 
-  const triggerLevelUp = (newLevel: number) => {
+  const globalLevel = getLevelFromXP(state.globalXP);
+  const globalXPProgress = getXPProgress(state.globalXP);
+  const currentTitle = getTitle(globalLevel);
+
+  const triggerLevelUp = (newLevel: number, type: 'global' | 'role' = 'global', roleName?: string) => {
     const duration = 3 * 1000;
     const end = Date.now() + duration;
 
@@ -110,66 +164,140 @@ export function LevelUpProvider({ children }: { children: React.ReactNode }) {
     frame();
 
     toast({
-      title: `LEVEL UP! 🎉`,
+      title: type === 'global' ? `LEVEL UP! 🎉` : `${roleName} LEVELED UP! 🎉`,
       description: `You reached Level ${newLevel}! Keep pushing!`,
       duration: 5000,
       className: "bg-card border-primary/50 box-glow text-foreground",
     });
   };
 
-  const completeMission = (mission: Mission) => {
-    if (state.completedToday.includes(mission.id)) return;
+  const getMissionKey = (missionId: string, type: MissionType) => {
+    if (type === 'daily') {
+      return `${missionId}:${format(new Date(), 'yyyy-MM-dd')}`;
+    } else if (type === 'weekly') {
+      return `${missionId}:${format(startOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd')}`;
+    }
+    // Challenges only completed once
+    return missionId;
+  };
 
-    const newXP = state.totalXP + mission.xp;
-    const newLevel = Math.floor(newXP / 100) + 1;
+  const isMissionCompleted = (missionId: string, type: MissionType) => {
+    return state.completedMissions.includes(getMissionKey(missionId, type));
+  };
+
+  const completeMission = (mission: Mission, roleId: string) => {
+    const key = getMissionKey(mission.id, mission.type);
+    if (state.completedMissions.includes(key)) return;
+
+    const today = format(new Date(), 'yyyy-MM-dd');
+    let newStreak = state.streak;
     
-    const historyEntry: CompletedHistory = {
+    // Check if streak should increase (first mission of the day)
+    const hasCompletedToday = state.history.some(h => h.date === today);
+    if (!hasCompletedToday) {
+      newStreak += 1;
+    }
+
+    const newGlobalXP = state.globalXP + mission.xp;
+    const newGlobalLevel = getLevelFromXP(newGlobalXP);
+    
+    const roleProg = state.roleProgress[roleId] || { xp: 0, level: 1, skillXP: {} };
+    const newRoleXP = roleProg.xp + mission.xp;
+    const newRoleLevel = getLevelFromXP(newRoleXP);
+    const newSkillXP = { ...roleProg.skillXP };
+    newSkillXP[mission.skill] = (newSkillXP[mission.skill] || 0) + mission.xp;
+
+    const historyEntry: CompletedMission = {
       id: crypto.randomUUID(),
       missionId: mission.id,
+      roleId,
       text: mission.text,
       xp: mission.xp,
-      date: format(new Date(), 'yyyy-MM-dd'),
+      type: mission.type,
+      skill: mission.skill,
+      date: today,
       timestamp: Date.now()
     };
 
     setState(prev => ({
       ...prev,
-      totalXP: newXP,
-      completedToday: [...prev.completedToday, mission.id],
-      history: [historyEntry, ...prev.history].slice(0, 100) // Keep last 100
+      globalXP: newGlobalXP,
+      streak: newStreak,
+      lastActiveDate: today,
+      completedMissions: [...prev.completedMissions, key],
+      history: [historyEntry, ...prev.history].slice(0, 500),
+      roleProgress: {
+        ...prev.roleProgress,
+        [roleId]: {
+          xp: newRoleXP,
+          level: newRoleLevel,
+          skillXP: newSkillXP
+        }
+      }
     }));
 
-    if (newLevel > currentLevel) {
-      triggerLevelUp(newLevel);
+    if (newGlobalLevel > globalLevel) {
+      triggerLevelUp(newGlobalLevel, 'global');
+    } else if (newRoleLevel > roleProg.level) {
+      const roleName = ROLES.find(r => r.id === roleId)?.name;
+      triggerLevelUp(newRoleLevel, 'role', roleName);
     } else {
       toast({
-        title: `+${mission.xp} XP Gained!`,
-        description: "Mission completed.",
+        title: `+${mission.xp} XP`,
+        description: `Gained ${mission.xp} XP in ${mission.skill}.`,
         duration: 2000,
       });
     }
   };
 
+  const getRoleProgress = (roleId: string) => {
+    return state.roleProgress[roleId] || { xp: 0, level: 1, skillXP: {} };
+  };
+
+  const getActiveDailyMissions = () => {
+    const role = ROLES.find(r => r.id === state.activeRole);
+    if (!role) return [];
+    return role.missions.filter(m => m.type === 'daily');
+  };
+
+  const getActiveWeeklyMissions = () => {
+    const role = ROLES.find(r => r.id === state.activeRole);
+    if (!role) return [];
+    return role.missions.filter(m => m.type === 'weekly');
+  };
+
+  const getActiveChallenges = () => {
+    const role = ROLES.find(r => r.id === state.activeRole);
+    if (!role) return [];
+    return role.missions.filter(m => m.type === 'challenge');
+  };
+
   const resetProgress = () => {
     if (confirm('Are you sure you want to reset all progress? This cannot be undone.')) {
       setState({ ...DEFAULT_STATE, lastActiveDate: format(new Date(), 'yyyy-MM-dd') });
+      localStorage.removeItem('levelup_state_v2');
       localStorage.removeItem('levelup_state');
     }
   };
-
-  const dailyMissions = MISSIONS.filter(m => m.role === state.role);
 
   return (
     <LevelUpContext.Provider 
       value={{ 
         state, 
         isLoaded, 
-        currentLevel, 
-        xpProgress, 
-        dailyMissions, 
+        globalLevel, 
+        globalXPProgress,
+        currentTitle,
         setName, 
-        setRole, 
+        setSelectedRoles,
+        setActiveRole,
         completeMission,
+        getMissionKey,
+        isMissionCompleted,
+        getRoleProgress,
+        getActiveDailyMissions,
+        getActiveWeeklyMissions,
+        getActiveChallenges,
         resetProgress
       }}
     >

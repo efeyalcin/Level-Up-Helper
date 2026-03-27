@@ -4,6 +4,25 @@
 
 pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
 
+## LevelUp App (`artifacts/levelup`)
+
+Gamified self-improvement web app. Mobile-first React + Vite. Dark mode by default. All data in localStorage (`levelup_state_v2`).
+
+### Features
+- 9 roles: Software Engineer, Artist, Author, Designer, Musician, Entrepreneur, Language Learner, Student, Fitness Warrior
+- Dual XP progression: global level + per-role level
+- Skills under each role with XP tracking
+- Mission types: daily (resets daily), weekly (resets Mondays), challenges (one-time)
+- Streaks with daily tracking
+- Achievements and titles based on global level
+- Onboarding: name entry → multi-select roles → home
+
+### Key files
+- `src/lib/game-data.ts` — all roles, skills, missions, XP helpers
+- `src/hooks/use-level-up.tsx` — central state (context + localStorage)
+- `src/pages/` — onboarding, roles-setup, home, roles, missions, progress, profile
+- `src/components/mobile-layout.tsx` — 5-tab bottom nav
+
 ## Stack
 
 - **Monorepo tool**: pnpm workspaces

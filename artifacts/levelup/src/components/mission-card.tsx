@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import { Mission } from '@/lib/missions';
+import { Mission } from '@/lib/game-data';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 
@@ -42,7 +42,7 @@ export function MissionCard({ mission, isCompleted, onComplete }: MissionCardPro
         </button>
 
         {/* Content */}
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <p className={cn(
             "text-base font-medium leading-snug transition-all duration-300",
             isCompleted ? "line-through text-muted-foreground" : "text-white"
@@ -50,14 +50,17 @@ export function MissionCard({ mission, isCompleted, onComplete }: MissionCardPro
             {mission.text}
           </p>
           
-          <div className="mt-3 flex items-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className={cn(
-              "px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider border",
+              "px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border",
               difficultyColors[mission.difficulty]
             )}>
               {mission.difficulty}
             </span>
-            <span className="text-primary font-display font-bold text-sm tracking-wide">
+            <span className="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border border-white/10 bg-white/5 text-muted-foreground truncate max-w-[120px]">
+              {mission.skill}
+            </span>
+            <span className="text-primary font-display font-bold text-sm tracking-wide ml-auto">
               +{mission.xp} XP
             </span>
           </div>

@@ -13,7 +13,7 @@ export default function Onboarding() {
   const handleNext = () => {
     if (nameInput.trim()) {
       setName(nameInput.trim());
-      setLocation('/roles');
+      setLocation('/roles-setup');
     }
   };
 
@@ -52,7 +52,7 @@ export default function Onboarding() {
             disabled={!nameInput.trim()}
             className="w-full bg-gradient-to-r from-primary to-secondary text-white font-bold text-lg rounded-2xl py-5 flex items-center justify-center gap-2 disabled:opacity-50 disabled:grayscale transition-all hover:scale-[1.02] active:scale-[0.98] shadow-[0_0_20px_rgba(168,85,247,0.4)]"
           >
-            START JOURNEY
+            CONTINUE
             <ArrowRight className="w-5 h-5" />
           </button>
         </div>
