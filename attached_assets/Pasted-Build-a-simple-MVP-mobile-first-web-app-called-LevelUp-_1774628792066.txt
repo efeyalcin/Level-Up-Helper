@@ -1,0 +1,98 @@
+Build a simple MVP mobile-first web app called **LevelUp**.
+
+The app is a **gamified self-improvement task app**. Users choose a role such as **Software Engineer, Artist, or Author**, then complete missions to earn **XP** and level up. The app should feel like a mix of a productivity app and a game.
+
+For this first MVP, keep it simple and clean.
+
+### Core features
+
+* A welcome/onboarding screen
+* Role selection screen with a few preset roles:
+
+  * Software Engineer
+  * Artist
+  * Author
+* A home dashboard showing:
+
+  * user name
+  * selected role
+  * current level
+  * current XP
+  * XP progress bar
+  * daily missions
+* Preset daily missions for each role
+* Ability to mark missions as completed
+* Completing a mission should give XP
+* When XP reaches a threshold, the user levels up
+* Store progress locally for now
+* A basic profile/progress page showing completed missions, total XP, and current level
+
+### Mission examples
+
+Software Engineer:
+
+* Solve 1 coding problem
+* Read about a programming topic for 20 minutes
+* Build a small feature
+
+Artist:
+
+* Sketch for 20 minutes
+* Study anatomy or color for 15 minutes
+* Finish one small drawing
+
+Author:
+
+* Write 300 words
+* Read for 20 minutes
+* Edit one old paragraph or page
+
+### XP system
+
+Keep it basic:
+
+* Easy mission: 10 XP
+* Medium mission: 20 XP
+* Hard mission: 30 XP
+* Level up every 100 XP
+
+### UI / Design
+
+The design should be:
+
+* modern
+* minimal
+* clean
+* motivating
+* slightly game-inspired but not childish
+
+Use:
+
+* dark mode by default
+* smooth cards
+* rounded corners
+* simple icons
+* progress bars
+* clean spacing
+* soft gradients or subtle glowing accents
+* good mobile responsiveness
+
+The app should feel satisfying when completing a mission:
+
+* update XP instantly
+* animate the progress bar if possible
+* show a small level-up or XP gain feedback
+
+### Technical direction
+
+* Build it as a simple, organized MVP
+* Use reusable components
+* Keep code clean and easy to extend later
+* Use mock/local data for now
+* No backend required yet unless needed for structure
+
+### Important
+
+Do not overcomplicate it.
+This is only the **first version** to create a strong base.
+Focus on a working MVP with good UI, preset roles, preset missions, XP, leveling, and local persistence.

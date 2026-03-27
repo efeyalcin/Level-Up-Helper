@@ -1,0 +1,13 @@
+packages:
+  "framer-motion": "For smooth XP bar animations and satisfying UI interactions"
+  "canvas-confetti": "For level-up celebration effects"
+  "@types/canvas-confetti": "TypeScript definitions for canvas-confetti"
+  "date-fns": "For daily reset logic and date formatting"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for merging tailwind classes safely"
+  "lucide-react": "For UI icons"
+
+images:
+  - path: "artifacts/levelup/public/images/bg-nebula.png"
+    description: "Deep dark space void with subtle, ethereal glowing purple and cyan nebula clouds. Very minimal and dark."
+    aspect_ratio: "9:16"
