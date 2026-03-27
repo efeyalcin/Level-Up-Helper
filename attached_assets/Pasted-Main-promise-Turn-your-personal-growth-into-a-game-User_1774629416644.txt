@@ -1,0 +1,513 @@
+Main promise
+
+“Turn your personal growth into a game.”
+
+Users choose one or more roles such as:
+
+Software Engineer
+Artist
+Author
+Designer
+Musician
+Entrepreneur
+Language Learner
+Student
+Fitness Warrior
+
+Each role has its own:
+
+skill tree
+suggested missions
+daily quests
+milestones
+XP rewards
+progression path
+
+The user also has a global profile level that grows from all completed missions across all roles.
+
+2. Core gameplay loop
+
+This is the most important part. If this loop is fun, the app works.
+
+Core loop
+User selects roles
+App generates daily/weekly missions
+User completes missions
+User earns XP, levels up role + global profile
+User unlocks harder quests, achievements, and streak bonuses
+User feels progress and returns tomorrow
+
+This loop should be extremely clear and satisfying.
+
+3. Better system design
+A. Dual progression system
+
+This is a big improvement.
+
+1. Global Level
+
+Represents the user’s total self-development progress.
+
+gained from every completed mission
+unlocks profile badges, themes, titles, new features
+makes the user feel overall growth
+2. Role Level
+
+Each role has its own level and XP bar.
+
+Example:
+
+Software Engineer: Level 8
+Author: Level 3
+Artist: Level 5
+
+This is important because users may be strong in one area but beginner in another.
+
+B. Skills under roles
+
+Each role should contain specific skills.
+
+Example for Software Engineer:
+
+Problem Solving
+Algorithms
+Backend
+Frontend
+DevOps
+System Design
+Communication
+
+Example for Author:
+
+Vocabulary
+Storytelling
+Consistency
+Editing
+Research
+Creativity
+
+Example for Artist:
+
+Sketching
+Color Theory
+Composition
+Anatomy
+Digital Tools
+Creativity
+
+Missions should reward:
+
+global XP
+role XP
+skill XP
+
+That creates more meaningful progression.
+
+C. Mission types
+
+Do not make all missions the same. Variety matters.
+
+1. Daily Missions
+
+Auto-generated every day based on user’s roles, goals, and current level.
+
+Examples:
+
+Code for 30 minutes
+Solve 2 algorithm questions
+Write 300 words
+Sketch 1 character concept
+Read 10 pages about design
+Practice guitar 20 minutes
+2. Weekly Quests
+
+Larger missions with better rewards.
+
+Examples:
+
+Build a small API
+Publish one blog post
+Finish one digital artwork
+Complete chapter 1 draft
+Create a portfolio piece
+3. Challenge Missions
+
+Optional, harder, high-XP tasks.
+
+Examples:
+
+7-day writing streak
+Ship a mini project in 48 hours
+Draw every day for 5 days
+4. Habit Missions
+
+Repeatable missions tied to consistency.
+
+Examples:
+
+Meditate
+Study
+Exercise
+Journal
+Practice skill
+5. Custom Missions
+
+Created by users manually.
+
+This is essential. But custom missions need structure so people don’t abuse XP.
+
+Custom mission fields:
+
+title
+description
+role
+linked skill
+difficulty
+estimated duration
+deadline
+repeat type
+XP reward suggestion
+4. Smart XP system
+
+This part can make or break the product.
+
+If XP is too easy, the app becomes fake.
+If XP is too hard, users quit.
+
+Suggested XP formula
+
+XP should depend on:
+
+difficulty
+estimated effort
+streak bonus
+completion quality
+mission type
+Example XP ranges
+Easy daily mission: 10–20 XP
+Medium mission: 25–40 XP
+Hard mission: 50–100 XP
+Weekly quest: 80–200 XP
+Challenge mission: 100–300 XP
+Bonus modifiers
+3-day streak: +5%
+7-day streak: +10%
+perfect day completion: +15%
+first mission of the day: small bonus
+role-focus bonus: extra XP when consistently training one role
+Anti-abuse protection
+
+For custom missions:
+
+user cannot assign unlimited XP manually
+app calculates suggested XP
+repeated tiny tasks give diminishing returns
+spam tasks should not farm level unfairly
+
+This is very important for long-term trust.
+
+5. Better motivation systems
+A. Streaks
+
+Daily streaks are powerful, but should not punish too hard.
+
+Use:
+
+streak count
+streak freeze tokens
+recovery chance after a missed day
+B. Achievements
+
+Examples:
+
+7-day consistency
+first 100 XP
+level 10 in Author
+complete 50 missions
+complete a weekly quest 4 weeks in a row
+C. Titles
+
+Give fun titles based on roles and levels.
+
+Examples:
+
+Junior Coder
+Bug Hunter
+Story Crafter
+Sketch Adept
+Discipline Knight
+Consistency Master
+D. Milestones
+
+Show meaningful life progress, not just abstract XP.
+
+Examples:
+
+Wrote 10,000 words total
+Coded 50 hours
+Practiced drawing 30 days
+Completed 100 focus sessions
+
+This makes the app feel real.
+
+6. What makes users actually like it
+
+A lot of productivity apps fail because they are dry. Yours should feel alive.
+
+Make progress visible
+
+Users should instantly see:
+
+today’s progress
+current XP
+next level
+active roles
+streaks
+unfinished quests
+Make completion satisfying
+
+When a user completes a mission:
+
+animation
+XP counter increases
+progress bar moves
+sound/haptic feedback
+achievement popups if unlocked
+Give direction, not just tracking
+
+Normal to-do apps only track.
+Your app should guide.
+
+The app should say:
+
+“Here are today’s best missions for your growth.”
+“You are close to leveling up Backend.”
+“Complete one more writing task to keep your streak.”
+
+That guidance adds value.
+
+7. Strong feature improvements
+A. Onboarding that builds identity
+
+At signup ask:
+
+What do you want to become?
+Which roles fit you?
+What is your current level in each role?
+How much time do you have daily?
+What is your main goal for this month?
+
+Then generate a starting path.
+
+Example:
+“I want to become a better software engineer and author.”
+App generates:
+
+3 coding missions/day
+1 writing mission/day
+1 weekly project quest
+B. AI-assisted mission generation
+
+Huge feature.
+
+The app can generate missions based on:
+
+user role
+level
+free time
+previous completions
+weak skills
+goals
+
+Example:
+“Your Backend skill is lagging. Today’s suggested mission: Build a simple CRUD endpoint.”
+
+C. Adaptive difficulty
+
+If missions are always too hard, users drop.
+If too easy, users get bored.
+
+Track:
+
+completion rate
+skipped missions
+time taken
+user feedback
+
+Then adjust future missions automatically.
+
+D. Focus mode
+
+Users can start a mission with a timer.
+
+Example:
+
+Start mission
+25 min focus session
+mark complete
+gain extra focus bonus XP
+
+This connects action with completion.
+
+E. Progress journal
+
+Let users attach:
+
+notes
+photos
+code snippet links
+writing samples
+before/after proof
+
+This turns the app into a growth history, not just a task tracker.
+
+F. Skill tree / roadmap view
+
+A visual skill tree would be a very strong differentiator.
+
+For Software Engineer:
+
+Basics
+Data Structures
+APIs
+Databases
+Deployment
+Architecture
+
+Users unlock paths over time.
+
+This feels much more game-like than flat task lists.
+
+8. Social features that could make it much stronger
+
+Social can be powerful, but it must not distract from the core product.
+
+Good social features
+friend leaderboard
+shared challenges
+accountability groups
+guilds/teams by role
+achievement sharing
+weekly rank among friends
+Example
+
+A “Software Engineers Guild” can have:
+
+weekly team challenge
+top contributors
+role-specific events
+Important rule
+
+Social should be optional.
+Some users want solo self-improvement only.
+
+9. Economy and reward system
+
+You can add a light virtual economy.
+
+Coins / gems
+
+Users earn coins when completing missions.
+
+Coins can unlock:
+
+avatars
+themes
+profile cosmetics
+role icons
+streak protection
+special mission packs
+
+Do not make progress pay-to-win.
+Cosmetics and convenience are safer.
+
+10. Suggested screens
+1. Home Dashboard
+
+Shows:
+
+today’s missions
+XP bar
+streak
+quick start focus button
+role summary
+2. Roles Screen
+
+Shows:
+
+chosen roles
+role level
+skill tree
+skill progress
+3. Missions Screen
+
+Tabs:
+
+daily
+weekly
+challenges
+custom
+4. Progress Screen
+
+Shows:
+
+stats
+total XP
+time invested
+consistency charts
+completed missions history
+5. Achievements Screen
+
+Badges, titles, milestones
+
+6. Create Mission Screen
+
+Simple custom mission creation with smart XP estimation
+
+7. Profile Screen
+
+Avatar, current title, global level, role loadout
+
+11. Product rules to keep it “working flawlessly”
+
+To make it work well, the logic has to stay clean.
+
+Keep mission state simple
+
+Mission statuses:
+
+locked
+available
+in progress
+completed
+expired
+skipped
+Keep XP transaction history
+
+Every XP gain should be recorded.
+This prevents bugs and makes auditing easier.
+
+Tables conceptually:
+
+users
+roles
+skills
+missions
+mission_templates
+user_missions
+xp_transactions
+streaks
+achievements
+role_progress
+skill_progress
+Make completion idempotent
+
+A mission should never reward XP twice by accident.
+
+Handle timezone and daily reset carefully
+
+Daily mission reset must respect user timezone.
+
+Sync offline actions safely
+
+If mobile app works offline, completion events should sync reliably later.
