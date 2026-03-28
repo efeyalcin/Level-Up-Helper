@@ -85,7 +85,7 @@ export function CreateMissionModal({ isOpen, selectedRoles, defaultRoleId, onClo
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-            className="relative w-full max-w-[430px] bg-[hsl(var(--card))] rounded-t-3xl border-t border-white/10 pb-10 overflow-hidden max-h-[92vh] overflow-y-auto"
+            className="relative w-full max-w-[430px] bg-[hsl(var(--card))] rounded-t-3xl border-t border-white/10 pb-10 max-h-[92vh] overflow-y-auto"
           >
             {/* Glow */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-24 bg-secondary/20 blur-[50px] pointer-events-none" />
