@@ -1,17 +1,19 @@
+import { useState } from 'react';
 import { useLevelUp } from '@/hooks/use-level-up';
 import { MobileLayout } from '@/components/mobile-layout';
 import { XPBar } from '@/components/xp-bar';
 import { MissionCard } from '@/components/mission-card';
+import { FocusModal } from '@/components/focus-modal';
 import { Target, Flame, Shield } from 'lucide-react';
-import { ROLES, XP_PER_LEVEL } from '@/lib/game-data';
+import { ROLES, XP_PER_LEVEL, Mission } from '@/lib/game-data';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 
 export default function Home() {
-  const { 
-    state, 
-    globalLevel, 
-    globalXPProgress, 
+  const {
+    state,
+    globalLevel,
+    globalXPProgress,
     currentTitle,
     setActiveRole,
     getActiveDailyMissions,
@@ -20,19 +22,33 @@ export default function Home() {
     getRoleProgress
   } = useLevelUp();
 
+  const [focusMission, setFocusMission] = useState<Mission | null>(null);
+
   const activeRoleData = ROLES.find(r => r.id === state.activeRole);
   const dailyMissions = getActiveDailyMissions();
   const roleProgress = activeRoleData ? getRoleProgress(activeRoleData.id) : { xp: 0, level: 1, skillXP: {} };
-
   const roleXPProgress = roleProgress.xp % XP_PER_LEVEL;
 
   const completedCount = dailyMissions.filter(m => isMissionCompleted(m.id, m.type)).length;
   const allCompleted = dailyMissions.length > 0 && completedCount === dailyMissions.length;
 
+  // Guidance message
+  const remaining = dailyMissions.length - completedCount;
+  let guidanceMsg = '';
+  if (state.streak > 0 && remaining === 1) guidanceMsg = 'One more mission to keep your streak alive!';
+  else if (remaining > 0 && roleXPProgress >= 70) guidanceMsg = `Close to leveling up ${activeRoleData?.name}!`;
+  else if (remaining > 0 && globalXPProgress >= 80) guidanceMsg = 'Almost at the next global level!';
+
+  const handleFocusComplete = (focusBonus: number) => {
+    if (!focusMission) return;
+    completeMission(focusMission, state.activeRole, focusBonus);
+    setFocusMission(null);
+  };
+
   return (
     <MobileLayout>
       <div className="px-6 pt-12 pb-6 space-y-8">
-        
+
         {/* Header */}
         <header className="flex justify-between items-start">
           <div>
@@ -62,15 +78,14 @@ export default function Home() {
                 const role = ROLES.find(r => r.id === roleId);
                 if (!role) return null;
                 const isActive = state.activeRole === roleId;
-                
                 return (
                   <button
                     key={roleId}
                     onClick={() => setActiveRole(roleId)}
                     className={cn(
                       "snap-start shrink-0 flex items-center gap-2 px-4 py-2 rounded-full border transition-all",
-                      isActive 
-                        ? "bg-white/10 border-white/20 text-white" 
+                      isActive
+                        ? "bg-white/10 border-white/20 text-white"
                         : "bg-transparent border-white/5 text-muted-foreground hover:text-white"
                     )}
                   >
@@ -88,7 +103,6 @@ export default function Home() {
           <section>
             <div className="glass-panel p-5 rounded-3xl relative overflow-hidden">
               <div className={`absolute -right-10 -top-10 w-40 h-40 bg-gradient-to-br ${activeRoleData.colorFrom} ${activeRoleData.colorTo} opacity-10 rounded-full blur-[40px]`} />
-              
               <div className="flex justify-between items-center mb-4 relative z-10">
                 <div className="flex items-center gap-3">
                   <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${activeRoleData.colorFrom} ${activeRoleData.colorTo} p-[1.5px]`}>
@@ -105,9 +119,8 @@ export default function Home() {
                   <span className="text-lg font-display font-bold text-white">{roleXPProgress}<span className="text-sm text-muted-foreground">/100</span></span>
                 </div>
               </div>
-
               <div className="h-2 w-full bg-black/40 rounded-full overflow-hidden relative z-10">
-                <motion.div 
+                <motion.div
                   className={`h-full bg-gradient-to-r ${activeRoleData.colorFrom} ${activeRoleData.colorTo}`}
                   initial={{ width: 0 }}
                   animate={{ width: `${roleXPProgress}%` }}
@@ -116,6 +129,18 @@ export default function Home() {
               </div>
             </div>
           </section>
+        )}
+
+        {/* Guidance message */}
+        {guidanceMsg && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex items-center gap-2 px-4 py-3 rounded-xl bg-secondary/10 border border-secondary/20 text-secondary text-sm font-medium"
+          >
+            <span>💡</span>
+            <span>{guidanceMsg}</span>
+          </motion.div>
         )}
 
         {/* Daily Quests */}
@@ -129,35 +154,45 @@ export default function Home() {
               <span className="text-sm font-medium text-muted-foreground">{completedCount}/{dailyMissions.length} done</span>
             )}
           </div>
-          
+
           <div className="space-y-3">
             {dailyMissions.map((mission) => {
               const isCompleted = isMissionCompleted(mission.id, mission.type);
               return (
-                <MissionCard 
+                <MissionCard
                   key={mission.id}
                   mission={mission}
                   isCompleted={isCompleted}
                   onComplete={() => completeMission(mission, state.activeRole)}
+                  onFocus={!isCompleted ? (m) => setFocusMission(m) : undefined}
                 />
               );
             })}
-            
+
             {allCompleted && (
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 className="text-center p-6 bg-success/10 border border-success/20 rounded-2xl relative overflow-hidden"
               >
                 <div className="absolute inset-0 bg-success/5 blur-xl" />
-                <p className="text-success font-bold relative z-10">All daily quests completed!</p>
+                <p className="text-success font-bold relative z-10">All daily quests completed! 🎉</p>
                 <p className="text-sm text-success/70 mt-1 relative z-10">You're making great progress.</p>
               </motion.div>
             )}
           </div>
         </section>
-
       </div>
+
+      {/* Focus Modal */}
+      {focusMission && (
+        <FocusModal
+          mission={focusMission}
+          isOpen={!!focusMission}
+          onClose={() => setFocusMission(null)}
+          onComplete={handleFocusComplete}
+        />
+      )}
     </MobileLayout>
   );
 }

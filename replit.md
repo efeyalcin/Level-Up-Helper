@@ -16,6 +16,7 @@ Gamified self-improvement web app. Mobile-first React + Vite. Dark mode by defau
 - Streaks with daily tracking
 - Achievements and titles based on global level
 - Onboarding: name entry → multi-select roles → home
+- Focus Mode: timer-based mission sessions (10/25/50 min) with animated SVG ring, pause/resume, +15 XP focus bonus on timer completion; available from Home and Quest Log pages
 
 ### Key files
 - `src/lib/game-data.ts` — all roles, skills, missions, XP helpers

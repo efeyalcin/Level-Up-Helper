@@ -57,7 +57,7 @@ interface LevelUpContextType {
   setName: (name: string) => void;
   setSelectedRoles: (roleIds: string[]) => void;
   setActiveRole: (roleId: string) => void;
-  completeMission: (mission: Mission, roleId: string) => void;
+  completeMission: (mission: Mission, roleId: string, focusBonus?: number) => void;
   getMissionKey: (missionId: string, type: MissionType) => string;
   isMissionCompleted: (missionId: string, type: MissionType) => boolean;
   getRoleProgress: (roleId: string) => RoleProgress;
@@ -185,7 +185,7 @@ export function LevelUpProvider({ children }: { children: React.ReactNode }) {
     return state.completedMissions.includes(getMissionKey(missionId, type));
   };
 
-  const completeMission = (mission: Mission, roleId: string) => {
+  const completeMission = (mission: Mission, roleId: string, focusBonus = 0) => {
     const key = getMissionKey(mission.id, mission.type);
     if (state.completedMissions.includes(key)) return;
 
@@ -198,14 +198,15 @@ export function LevelUpProvider({ children }: { children: React.ReactNode }) {
       newStreak += 1;
     }
 
-    const newGlobalXP = state.globalXP + mission.xp;
+    const totalXP = mission.xp + focusBonus;
+    const newGlobalXP = state.globalXP + totalXP;
     const newGlobalLevel = getLevelFromXP(newGlobalXP);
     
     const roleProg = state.roleProgress[roleId] || { xp: 0, level: 1, skillXP: {} };
-    const newRoleXP = roleProg.xp + mission.xp;
+    const newRoleXP = roleProg.xp + totalXP;
     const newRoleLevel = getLevelFromXP(newRoleXP);
     const newSkillXP = { ...roleProg.skillXP };
-    newSkillXP[mission.skill] = (newSkillXP[mission.skill] || 0) + mission.xp;
+    newSkillXP[mission.skill] = (newSkillXP[mission.skill] || 0) + totalXP;
 
     const historyEntry: CompletedMission = {
       id: crypto.randomUUID(),
@@ -243,9 +244,11 @@ export function LevelUpProvider({ children }: { children: React.ReactNode }) {
       triggerLevelUp(newRoleLevel, 'role', roleName);
     } else {
       toast({
-        title: `+${mission.xp} XP`,
-        description: `Gained ${mission.xp} XP in ${mission.skill}.`,
-        duration: 2000,
+        title: focusBonus > 0 ? `+${totalXP} XP (Focus Bonus!)` : `+${totalXP} XP`,
+        description: focusBonus > 0
+          ? `${mission.xp} mission + ${focusBonus} focus bonus in ${mission.skill}.`
+          : `Gained ${totalXP} XP in ${mission.skill}.`,
+        duration: 2500,
       });
     }
   };

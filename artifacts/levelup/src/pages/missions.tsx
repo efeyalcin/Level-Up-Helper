@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { useLevelUp } from '@/hooks/use-level-up';
 import { MobileLayout } from '@/components/mobile-layout';
 import { MissionCard } from '@/components/mission-card';
-import { ROLES } from '@/lib/game-data';
+import { FocusModal } from '@/components/focus-modal';
+import { ROLES, Mission } from '@/lib/game-data';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Missions() {
-  const { 
-    state, 
+  const {
+    state,
     setActiveRole,
     getActiveDailyMissions,
     getActiveWeeklyMissions,
@@ -18,11 +19,12 @@ export default function Missions() {
   } = useLevelUp();
 
   const [activeTab, setActiveTab] = useState<'daily' | 'weekly' | 'challenges'>('daily');
+  const [focusMission, setFocusMission] = useState<Mission | null>(null);
 
   const activeRoleData = ROLES.find(r => r.id === state.activeRole);
 
   const getMissionsForTab = () => {
-    switch(activeTab) {
+    switch (activeTab) {
       case 'daily': return getActiveDailyMissions();
       case 'weekly': return getActiveWeeklyMissions();
       case 'challenges': return getActiveChallenges();
@@ -32,10 +34,16 @@ export default function Missions() {
 
   const missions = getMissionsForTab();
 
+  const handleFocusComplete = (focusBonus: number) => {
+    if (!focusMission) return;
+    completeMission(focusMission, state.activeRole, focusBonus);
+    setFocusMission(null);
+  };
+
   return (
     <MobileLayout>
       <div className="px-6 pt-12 pb-6 flex flex-col h-full">
-        
+
         <header className="mb-6">
           <h2 className="text-3xl font-display font-bold text-white text-glow mb-2">Quest Log</h2>
           <p className="text-muted-foreground text-sm">Select a role and find your next objective.</p>
@@ -48,15 +56,14 @@ export default function Missions() {
               const role = ROLES.find(r => r.id === roleId);
               if (!role) return null;
               const isActive = state.activeRole === roleId;
-              
               return (
                 <button
                   key={roleId}
                   onClick={() => setActiveRole(roleId)}
                   className={cn(
                     "snap-start shrink-0 flex items-center gap-2 px-4 py-2 rounded-full border transition-all",
-                    isActive 
-                      ? "bg-white/10 border-white/20 text-white" 
+                    isActive
+                      ? "bg-white/10 border-white/20 text-white"
                       : "bg-transparent border-white/5 text-muted-foreground hover:text-white"
                   )}
                 >
@@ -76,8 +83,8 @@ export default function Missions() {
               onClick={() => setActiveTab(tab)}
               className={cn(
                 "flex-1 py-2 text-sm font-bold uppercase tracking-wider rounded-lg transition-all capitalize",
-                activeTab === tab 
-                  ? "bg-white/10 text-white shadow-sm" 
+                activeTab === tab
+                  ? "bg-white/10 text-white shadow-sm"
                   : "text-muted-foreground hover:text-white"
               )}
             >
@@ -97,9 +104,9 @@ export default function Missions() {
         <div className="flex-1 space-y-3">
           <AnimatePresence mode="popLayout">
             {missions.length === 0 ? (
-              <motion.div 
-                initial={{ opacity: 0 }} 
-                animate={{ opacity: 1 }} 
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
                 className="text-center py-12 text-muted-foreground"
               >
                 No missions found.
@@ -108,19 +115,29 @@ export default function Missions() {
               missions.map((mission) => {
                 const isCompleted = isMissionCompleted(mission.id, mission.type);
                 return (
-                  <MissionCard 
+                  <MissionCard
                     key={mission.id}
                     mission={mission}
                     isCompleted={isCompleted}
                     onComplete={() => completeMission(mission, state.activeRole)}
+                    onFocus={!isCompleted ? (m) => setFocusMission(m) : undefined}
                   />
                 );
               })
             )}
           </AnimatePresence>
         </div>
-
       </div>
+
+      {/* Focus Modal */}
+      {focusMission && (
+        <FocusModal
+          mission={focusMission}
+          isOpen={!!focusMission}
+          onClose={() => setFocusMission(null)}
+          onComplete={handleFocusComplete}
+        />
+      )}
     </MobileLayout>
   );
 }
