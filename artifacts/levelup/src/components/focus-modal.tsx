@@ -113,7 +113,7 @@ export function FocusModal({ mission, isOpen, onClose, onComplete }: FocusModalP
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-            className="relative w-full max-w-[430px] bg-[hsl(var(--card))] rounded-t-3xl border-t border-white/10 pb-10 overflow-hidden"
+            className="relative w-full max-w-[430px] bg-[hsl(var(--card))] rounded-t-3xl border-t border-white/10 pb-10 mb-20"
           >
             {/* Top glow */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-primary/20 blur-[60px] pointer-events-none" />
