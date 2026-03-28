@@ -19,7 +19,8 @@ export default function Home() {
     getActiveDailyMissions,
     completeMission,
     isMissionCompleted,
-    getRoleProgress
+    getRoleProgress,
+    deleteCustomMission,
   } = useLevelUp();
 
   const [focusMission, setFocusMission] = useState<Mission | null>(null);
@@ -165,6 +166,7 @@ export default function Home() {
                   isCompleted={isCompleted}
                   onComplete={() => completeMission(mission, state.activeRole)}
                   onFocus={!isCompleted ? (m) => setFocusMission(m) : undefined}
+                  onDelete={mission.isCustom ? (m) => deleteCustomMission(m.id) : undefined}
                 />
               );
             })}

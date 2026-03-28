@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { Mission, Role, MissionType, ROLES, getLevelFromXP, getXPProgress, getTitle, XP_PER_LEVEL } from '@/lib/game-data';
+import { Mission, Role, MissionType, ROLES, getLevelFromXP, getXPProgress, getTitle, XP_PER_LEVEL, Difficulty } from '@/lib/game-data';
 import { format, startOfWeek, differenceInCalendarDays, parseISO } from 'date-fns';
 import confetti from 'canvas-confetti';
 import { useToast } from './use-toast';
@@ -33,6 +33,7 @@ export interface AppState {
   streak: number;
   lastActiveDate: string;
   streakFreezes: number;
+  customMissions: Mission[];
 }
 
 const DEFAULT_STATE: AppState = {
@@ -46,6 +47,7 @@ const DEFAULT_STATE: AppState = {
   streak: 0,
   lastActiveDate: '',
   streakFreezes: 0,
+  customMissions: [],
 };
 
 interface LevelUpContextType {
@@ -64,6 +66,8 @@ interface LevelUpContextType {
   getActiveDailyMissions: () => Mission[];
   getActiveWeeklyMissions: () => Mission[];
   getActiveChallenges: () => Mission[];
+  addCustomMission: (m: Omit<Mission, 'id' | 'isCustom'>) => void;
+  deleteCustomMission: (id: string) => void;
   resetProgress: () => void;
 }
 
@@ -93,6 +97,8 @@ export function LevelUpProvider({ children }: { children: React.ReactNode }) {
         }
       }
       
+      // backward-compat: ensure new fields exist
+      if (!parsed.customMissions) parsed.customMissions = [];
       setState(parsed);
     } else {
       // Try to migrate from v1
@@ -259,20 +265,39 @@ export function LevelUpProvider({ children }: { children: React.ReactNode }) {
 
   const getActiveDailyMissions = () => {
     const role = ROLES.find(r => r.id === state.activeRole);
-    if (!role) return [];
-    return role.missions.filter(m => m.type === 'daily');
+    const preset = role ? role.missions.filter(m => m.type === 'daily') : [];
+    const custom = (state.customMissions || []).filter(m => m.roleId === state.activeRole && m.type === 'daily');
+    return [...preset, ...custom];
   };
 
   const getActiveWeeklyMissions = () => {
     const role = ROLES.find(r => r.id === state.activeRole);
-    if (!role) return [];
-    return role.missions.filter(m => m.type === 'weekly');
+    const preset = role ? role.missions.filter(m => m.type === 'weekly') : [];
+    const custom = (state.customMissions || []).filter(m => m.roleId === state.activeRole && m.type === 'weekly');
+    return [...preset, ...custom];
   };
 
   const getActiveChallenges = () => {
     const role = ROLES.find(r => r.id === state.activeRole);
-    if (!role) return [];
-    return role.missions.filter(m => m.type === 'challenge');
+    const preset = role ? role.missions.filter(m => m.type === 'challenge') : [];
+    const custom = (state.customMissions || []).filter(m => m.roleId === state.activeRole && m.type === 'challenge');
+    return [...preset, ...custom];
+  };
+
+  const addCustomMission = (m: Omit<Mission, 'id' | 'isCustom'>) => {
+    const newMission: Mission = {
+      ...m,
+      id: `custom-${crypto.randomUUID()}`,
+      isCustom: true,
+    };
+    setState(prev => ({ ...prev, customMissions: [...(prev.customMissions || []), newMission] }));
+    toast({ title: 'Custom mission created!', description: `"${m.text}" added to your quest log.`, duration: 2500 });
+  };
+
+  const deleteCustomMission = (id: string) => {
+    setState(prev => ({ ...prev, customMissions: (prev.customMissions || []).filter(m => m.id !== id) }));
+    // Also remove from completedMissions to avoid ghost entries
+    setState(prev => ({ ...prev, completedMissions: prev.completedMissions.filter(k => !k.startsWith(id)) }));
   };
 
   const resetProgress = () => {
@@ -301,6 +326,8 @@ export function LevelUpProvider({ children }: { children: React.ReactNode }) {
         getActiveDailyMissions,
         getActiveWeeklyMissions,
         getActiveChallenges,
+        addCustomMission,
+        deleteCustomMission,
         resetProgress
       }}
     >

@@ -3,9 +3,11 @@ import { useLevelUp } from '@/hooks/use-level-up';
 import { MobileLayout } from '@/components/mobile-layout';
 import { MissionCard } from '@/components/mission-card';
 import { FocusModal } from '@/components/focus-modal';
+import { CreateMissionModal } from '@/components/create-mission-modal';
 import { ROLES, Mission } from '@/lib/game-data';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Plus } from 'lucide-react';
 
 export default function Missions() {
   const {
@@ -15,13 +17,14 @@ export default function Missions() {
     getActiveWeeklyMissions,
     getActiveChallenges,
     completeMission,
-    isMissionCompleted
+    isMissionCompleted,
+    addCustomMission,
+    deleteCustomMission,
   } = useLevelUp();
 
   const [activeTab, setActiveTab] = useState<'daily' | 'weekly' | 'challenges'>('daily');
   const [focusMission, setFocusMission] = useState<Mission | null>(null);
-
-  const activeRoleData = ROLES.find(r => r.id === state.activeRole);
+  const [showCreate, setShowCreate] = useState(false);
 
   const getMissionsForTab = () => {
     switch (activeTab) {
@@ -42,10 +45,10 @@ export default function Missions() {
 
   return (
     <MobileLayout>
-      <div className="px-6 pt-12 pb-6 flex flex-col h-full">
+      <div className="px-6 pt-12 pb-24 flex flex-col">
 
         <header className="mb-6">
-          <h2 className="text-3xl font-display font-bold text-white text-glow mb-2">Quest Log</h2>
+          <h2 className="text-3xl font-display font-bold text-white text-glow mb-1">Quest Log</h2>
           <p className="text-muted-foreground text-sm">Select a role and find your next objective.</p>
         </header>
 
@@ -76,7 +79,7 @@ export default function Missions() {
         )}
 
         {/* Tabs */}
-        <div className="flex p-1 bg-black/40 rounded-xl mb-6 border border-white/5">
+        <div className="flex p-1 bg-black/40 rounded-xl mb-4 border border-white/5">
           {(['daily', 'weekly', 'challenges'] as const).map((tab) => (
             <button
               key={tab}
@@ -94,22 +97,23 @@ export default function Missions() {
         </div>
 
         {/* Info banner */}
-        <div className="mb-6 text-xs text-center text-muted-foreground/80 bg-white/5 py-2 rounded-lg border border-white/5">
+        <div className="mb-5 text-xs text-center text-muted-foreground/80 bg-white/5 py-2 rounded-lg border border-white/5">
           {activeTab === 'daily' && "Daily quests reset every midnight."}
           {activeTab === 'weekly' && "Weekly quests reset every Monday."}
           {activeTab === 'challenges' && "Challenges can only be completed once."}
         </div>
 
         {/* Mission List */}
-        <div className="flex-1 space-y-3">
+        <div className="space-y-3">
           <AnimatePresence mode="popLayout">
             {missions.length === 0 ? (
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="text-center py-12 text-muted-foreground"
+                className="text-center py-10 text-muted-foreground"
               >
-                No missions found.
+                <p className="mb-1">No missions here yet.</p>
+                <p className="text-sm text-muted-foreground/60">Tap + to create a custom one!</p>
               </motion.div>
             ) : (
               missions.map((mission) => {
@@ -121,6 +125,7 @@ export default function Missions() {
                     isCompleted={isCompleted}
                     onComplete={() => completeMission(mission, state.activeRole)}
                     onFocus={!isCompleted ? (m) => setFocusMission(m) : undefined}
+                    onDelete={mission.isCustom ? (m) => deleteCustomMission(m.id) : undefined}
                   />
                 );
               })
@@ -128,6 +133,15 @@ export default function Missions() {
           </AnimatePresence>
         </div>
       </div>
+
+      {/* Floating Create Button */}
+      <motion.button
+        whileTap={{ scale: 0.93 }}
+        onClick={() => setShowCreate(true)}
+        className="fixed bottom-24 right-1/2 translate-x-[175px] w-14 h-14 rounded-2xl bg-gradient-to-br from-secondary to-primary flex items-center justify-center shadow-[0_0_24px_rgba(6,182,212,0.4)] z-40"
+      >
+        <Plus className="w-7 h-7 text-white stroke-[2.5]" />
+      </motion.button>
 
       {/* Focus Modal */}
       {focusMission && (
@@ -138,6 +152,15 @@ export default function Missions() {
           onComplete={handleFocusComplete}
         />
       )}
+
+      {/* Create Mission Modal */}
+      <CreateMissionModal
+        isOpen={showCreate}
+        selectedRoles={state.selectedRoles}
+        defaultRoleId={state.activeRole}
+        onClose={() => setShowCreate(false)}
+        onAdd={addCustomMission}
+      />
     </MobileLayout>
   );
 }

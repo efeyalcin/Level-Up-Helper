@@ -14,7 +14,14 @@ export interface Mission {
   xp: number;
   type: MissionType;
   skill: string;
+  isCustom?: boolean;
 }
+
+export const CUSTOM_XP: Record<Difficulty, number> = {
+  easy: 15,
+  medium: 30,
+  hard: 50,
+};
 
 export interface Role {
   id: string;
