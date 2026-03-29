@@ -218,7 +218,7 @@ export function FocusModal({ mission, isOpen, onClose, onComplete }: FocusModalP
               </div>
 
               {/* Focus bonus indicator */}
-              <div className="flex items-center gap-1.5 mt-4 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
+              <div className="flex items-center gap-1.5 mt-4 px-4 py-2 bg-primary/10 border border-primary/20 border-t-primary/50">
                 <Zap className="w-4 h-4 text-primary fill-primary/30" />
                 <span className="text-sm font-bold text-primary">+{FOCUS_BONUS} XP Focus Bonus</span>
                 <span className="text-xs text-muted-foreground ml-1">when timer completes</span>
@@ -231,7 +231,8 @@ export function FocusModal({ mission, isOpen, onClose, onComplete }: FocusModalP
                 <>
                   <button
                     onClick={handleStartPause}
-                    className="w-full py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 bg-gradient-to-r from-primary to-secondary text-white shadow-[0_0_20px_rgba(168,85,247,0.35)] active:scale-[0.98] transition-transform"
+                    className="w-full py-4 font-display font-bold text-xl flex items-center justify-center gap-3 bg-primary text-card active:scale-[0.98] transition-transform uppercase tracking-wider"
+                    style={{ boxShadow: '0 0 20px hsl(38 92% 52% / 0.4)' }}
                   >
                     {isRunning ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 fill-white" />}
                     {isRunning ? 'Pause' : isStarted ? 'Resume' : 'Start Focus Session'}
@@ -239,7 +240,7 @@ export function FocusModal({ mission, isOpen, onClose, onComplete }: FocusModalP
 
                   <button
                     onClick={() => handleComplete(false)}
-                    className="w-full py-3 rounded-2xl font-medium text-sm text-muted-foreground border border-white/10 hover:text-white hover:border-white/20 transition-colors"
+                    className="w-full py-3 font-mono text-xs text-muted-foreground border border-white/10 border-t-white/20 hover:text-foreground hover:border-white/20 transition-colors uppercase tracking-widest"
                   >
                     Skip timer — Mark Complete Now
                   </button>
@@ -249,7 +250,8 @@ export function FocusModal({ mission, isOpen, onClose, onComplete }: FocusModalP
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   onClick={() => handleComplete(true)}
-                  className="w-full py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 bg-gradient-to-r from-primary to-secondary text-white shadow-[0_0_30px_rgba(168,85,247,0.5)] active:scale-[0.98] transition-transform"
+                  className="w-full py-4 font-display font-bold text-xl flex items-center justify-center gap-3 bg-primary text-card active:scale-[0.98] transition-transform uppercase tracking-wider"
+                  style={{ boxShadow: '0 0 25px hsl(38 92% 52% / 0.6)' }}
                 >
                   <Zap className="w-5 h-5 fill-white/30" />
                   Claim +{mission.xp + FOCUS_BONUS} XP

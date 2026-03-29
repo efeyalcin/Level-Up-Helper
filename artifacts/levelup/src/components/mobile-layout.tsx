@@ -8,28 +8,26 @@ export function MobileLayout({ children, showNav = true }: { children: ReactNode
   const [location] = useLocation();
 
   return (
-    <div className="min-h-[100dvh] w-full flex justify-center bg-background/95 relative overflow-hidden text-foreground">
-      {/* Background glow effects */}
+    <div className="min-h-[100dvh] w-full flex justify-center bg-background relative overflow-hidden text-foreground">
+      {/* Grid background */}
+      <div className="fixed inset-0 forge-grid pointer-events-none z-0" />
+      {/* Subtle scanline overlay */}
+      <div className="fixed inset-0 scanlines pointer-events-none z-0 opacity-30" />
+      {/* Ambient amber corner glow */}
       <div className="fixed inset-0 pointer-events-none z-0 flex justify-center">
         <div className="w-full max-w-[430px] h-full relative">
-          <div className="absolute top-[-10%] left-[-20%] w-[70%] h-[40%] rounded-full bg-primary/10 blur-[100px]" />
-          <div className="absolute bottom-[-10%] right-[-20%] w-[70%] h-[40%] rounded-full bg-secondary/10 blur-[100px]" />
-          <img 
-            src={`${import.meta.env.BASE_URL}images/bg-nebula.png`} 
-            alt="Space Nebula Background" 
-            className="absolute inset-0 w-full h-full object-cover opacity-10 mix-blend-screen"
-          />
+          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-[30%] bg-primary/5 blur-[80px] rounded-full" />
         </div>
       </div>
 
-      <div className="w-full max-w-[430px] min-h-[100dvh] relative z-10 flex flex-col border-x border-white/5 bg-background/40 backdrop-blur-2xl shadow-2xl">
-        <main className="flex-1 overflow-y-auto no-scrollbar pb-24">
+      <div className="w-full max-w-[430px] min-h-[100dvh] relative z-10 flex flex-col border-x border-primary/10 bg-background/85">
+        <main className="flex-1 overflow-y-auto no-scrollbar pb-20">
           <motion.div
             key={location}
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
             className="h-full"
           >
             {children}
@@ -37,12 +35,14 @@ export function MobileLayout({ children, showNav = true }: { children: ReactNode
         </main>
 
         {showNav && (
-          <nav className="absolute bottom-0 w-full h-20 bg-card/80 backdrop-blur-lg border-t border-white/10 flex items-center justify-around px-2 z-50">
-            <NavItem href="/" icon={<Home className="w-5 h-5" />} label="Home" isActive={location === '/'} />
-            <NavItem href="/roles" icon={<Shield className="w-5 h-5" />} label="Roles" isActive={location === '/roles'} />
-            <NavItem href="/missions" icon={<Target className="w-5 h-5" />} label="Missions" isActive={location === '/missions'} />
-            <NavItem href="/progress" icon={<BarChart2 className="w-5 h-5" />} label="Stats" isActive={location === '/progress'} />
-            <NavItem href="/profile" icon={<User className="w-5 h-5" />} label="Profile" isActive={location === '/profile'} />
+          <nav className="absolute bottom-0 w-full h-[64px] bg-card border-t border-primary/20 flex items-center justify-around px-1 z-50">
+            {/* Top amber line */}
+            <div className="absolute top-[-1px] left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
+            <NavItem href="/"         icon={<Home     className="w-5 h-5" />} label="HOME"     isActive={location === '/'}         />
+            <NavItem href="/roles"    icon={<Shield   className="w-5 h-5" />} label="ROLES"    isActive={location === '/roles'}    />
+            <NavItem href="/missions" icon={<Target   className="w-5 h-5" />} label="MISSIONS" isActive={location === '/missions'} />
+            <NavItem href="/progress" icon={<BarChart2 className="w-5 h-5" />} label="STATS"  isActive={location === '/progress'} />
+            <NavItem href="/profile"  icon={<User     className="w-5 h-5" />} label="PROFILE"  isActive={location === '/profile'}  />
           </nav>
         )}
       </div>
@@ -53,17 +53,25 @@ export function MobileLayout({ children, showNav = true }: { children: ReactNode
 function NavItem({ href, icon, label, isActive }: { href: string; icon: ReactNode; label: string; isActive: boolean }) {
   return (
     <Link href={href} className={cn(
-      "flex flex-col items-center justify-center gap-1 w-14 h-14 rounded-2xl transition-all duration-300",
-      isActive ? "text-primary" : "text-muted-foreground hover:text-white"
+      "relative flex flex-col items-center justify-center gap-0.5 w-14 py-2 transition-all duration-200",
+      isActive ? "text-primary" : "text-muted-foreground hover:text-foreground/70"
     )}>
-      <div className={cn(
-        "p-1.5 rounded-xl transition-all duration-300",
-        isActive && "bg-primary/20 shadow-[0_0_15px_rgba(168,85,247,0.3)] text-primary",
-        !isActive && "text-muted-foreground"
-      )}>
+      {/* Amber underline indicator */}
+      {isActive && (
+        <motion.div
+          layoutId="nav-indicator"
+          className="absolute -top-[1px] left-1/2 -translate-x-1/2 w-8 h-[2px] bg-primary"
+          style={{ boxShadow: '0 0 8px hsl(38 92% 52% / 0.8)' }}
+        />
+      )}
+      <div className={cn("transition-all duration-200", isActive && "text-primary")}>
         {icon}
       </div>
-      <span className="text-[9px] font-medium tracking-wide">{label}</span>
+      <span className={cn(
+        "text-[8px] font-bold tracking-widest transition-all duration-200",
+        "font-mono",
+        isActive ? "text-primary" : "text-muted-foreground"
+      )}>{label}</span>
     </Link>
   );
 }

@@ -1,5 +1,4 @@
 import { motion } from 'framer-motion';
-import { Hexagon } from 'lucide-react';
 
 interface XPBarProps {
   level: number;
@@ -7,35 +6,49 @@ interface XPBarProps {
   title?: string;
 }
 
-export function XPBar({ level, xpProgress, title = "CURRENT RANK" }: XPBarProps) {
+export function XPBar({ level, xpProgress, title = "GLOBAL RANK" }: XPBarProps) {
   return (
-    <div className="w-full glass-panel rounded-3xl p-6 relative overflow-hidden">
-      {/* Decorative background element */}
-      <div className="absolute -right-10 -top-10 w-32 h-32 bg-primary/10 rounded-full blur-[30px]" />
-      
+    <div className="w-full glass-panel p-5 relative overflow-hidden">
+      {/* Cut-corner accent */}
+      <div className="absolute top-0 right-0 w-0 h-0 border-t-[20px] border-r-[20px] border-t-primary/40 border-r-transparent" style={{ borderRightColor: 'transparent', borderTopColor: 'hsl(38 92% 52% / 0.5)' }} />
+
       <div className="flex justify-between items-end mb-4 relative z-10">
         <div>
-          <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase mb-1">{title}</p>
-          <div className="flex items-center gap-2">
-            <Hexagon className="w-6 h-6 text-primary fill-primary/20" />
-            <h2 className="text-4xl font-display font-bold text-glow">LVL {level}</h2>
+          <p className="text-[9px] font-bold tracking-[0.2em] uppercase text-primary/60 font-mono mb-2">{title}</p>
+          <div className="flex items-end gap-3">
+            {/* Rank badge */}
+            <div className="relative flex items-center justify-center">
+              <div className="w-12 h-12 border-2 border-primary/70 rotate-45 flex items-center justify-center"
+                style={{ boxShadow: '0 0 15px hsl(38 92% 52% / 0.3), inset 0 0 10px hsl(38 92% 52% / 0.1)' }}>
+                <span className="font-display font-bold text-primary text-xl -rotate-45 stat-num leading-none">{level}</span>
+              </div>
+            </div>
+            <div>
+              <p className="font-display font-bold text-3xl text-white text-glow leading-none">LVL {level}</p>
+              <p className="text-[9px] text-muted-foreground font-mono tracking-widest mt-1">OPERATIVE RANK</p>
+            </div>
           </div>
         </div>
         <div className="text-right">
-          <p className="text-2xl font-display font-bold text-white">{xpProgress}<span className="text-muted-foreground text-lg">/100</span></p>
-          <p className="text-[10px] text-secondary tracking-widest font-bold uppercase text-glow-secondary">XP to next</p>
+          <p className="stat-num text-2xl font-bold text-primary leading-none">{xpProgress}</p>
+          <p className="text-[9px] text-muted-foreground font-mono tracking-widest mt-1">/ 100 XP</p>
         </div>
       </div>
 
-      <div className="h-3 w-full bg-black/40 rounded-full overflow-hidden border border-white/5 relative z-10 shadow-inner">
-        <motion.div 
-          className="h-full bg-gradient-to-r from-primary to-secondary relative"
+      {/* Progress bar — angular, segmented */}
+      <div className="progress-track h-3 w-full relative z-10">
+        <motion.div
+          className="h-full bg-primary relative"
+          style={{
+            background: `linear-gradient(90deg, hsl(38 92% 45%), hsl(38 92% 58%))`,
+            boxShadow: '0 0 10px hsl(38 92% 52% / 0.6)',
+          }}
           initial={{ width: 0 }}
           animate={{ width: `${xpProgress}%` }}
           transition={{ duration: 1, type: "spring", stiffness: 50 }}
         >
-          {/* Inner glow effect on the progress bar */}
-          <div className="absolute top-0 right-0 bottom-0 w-10 bg-gradient-to-r from-transparent to-white/30" />
+          {/* Bright leading edge */}
+          <div className="absolute top-0 right-0 bottom-0 w-4 bg-gradient-to-r from-transparent to-white/40" />
         </motion.div>
       </div>
     </div>

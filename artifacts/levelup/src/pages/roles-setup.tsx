@@ -51,15 +51,15 @@ export default function RolesSetup() {
                 transition={{ delay: idx * 0.05 }}
                 onClick={() => toggleRole(role.id)}
                 className={cn(
-                  "w-full text-left p-4 rounded-3xl glass-panel relative overflow-hidden group transition-all duration-300 border-2",
-                  isSelected ? "border-primary bg-primary/10 shadow-[0_0_20px_rgba(168,85,247,0.2)]" : "border-white/5 hover:border-white/20"
+                  "w-full text-left p-4 glass-panel relative overflow-hidden group transition-all duration-300",
+                  isSelected ? "bg-primary/10" : "hover:border-primary/30"
                 )}
               >
                 <div className={`absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l ${role.colorFrom} ${role.colorTo} opacity-10 group-hover:opacity-20 transition-opacity blur-2xl`} />
                 
                 <div className="flex items-center gap-4 relative z-10">
-                  <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${role.colorFrom} ${role.colorTo} p-[2px] shadow-lg shrink-0`}>
-                    <div className="w-full h-full bg-card rounded-[10px] flex items-center justify-center">
+                  <div className={`w-10 h-10 bg-gradient-to-br ${role.colorFrom} ${role.colorTo} flex items-center justify-center shrink-0`}>
+                    <div className="w-full h-full flex items-center justify-center">
                       <role.icon className="w-5 h-5 text-white" />
                     </div>
                   </div>
@@ -84,7 +84,8 @@ export default function RolesSetup() {
             <button
               onClick={handleComplete}
               disabled={selected.size === 0}
-              className="w-full bg-gradient-to-r from-primary to-secondary text-white font-bold text-lg rounded-2xl py-4 flex items-center justify-center gap-2 disabled:opacity-50 disabled:grayscale transition-all hover:scale-[1.02] active:scale-[0.98] shadow-[0_0_20px_rgba(168,85,247,0.4)]"
+              className="w-full bg-primary text-card font-display font-bold text-xl py-4 flex items-center justify-center gap-2 disabled:opacity-30 transition-all active:scale-[0.98] uppercase tracking-wider"
+              style={{ boxShadow: selected.size > 0 ? '0 0 20px hsl(38 92% 52% / 0.4)' : 'none' }}
             >
               START JOURNEY
               <ArrowRight className="w-5 h-5" />

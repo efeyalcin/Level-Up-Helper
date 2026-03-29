@@ -12,102 +12,129 @@ interface MissionCardProps {
 }
 
 export function MissionCard({ mission, isCompleted, onComplete, onFocus, onDelete }: MissionCardProps) {
-  const difficultyColors = {
-    easy: "text-green-400 bg-green-400/10 border-green-400/20",
-    medium: "text-blue-400 bg-blue-400/10 border-blue-400/20",
-    hard: "text-orange-400 bg-orange-400/10 border-orange-400/20"
+  const difficultyStyle = {
+    easy:   { label: 'text-secondary',    bar: 'bg-secondary',   dots: 1 },
+    medium: { label: 'text-primary',      bar: 'bg-primary',     dots: 2 },
+    hard:   { label: 'text-destructive',  bar: 'bg-destructive', dots: 3 },
   };
+  const diff = difficultyStyle[mission.difficulty];
 
   return (
     <motion.div
       layout
       className={cn(
-        "relative p-5 rounded-2xl border transition-all duration-300 group",
+        "relative border-l-2 transition-all duration-200 group",
+        "bg-card border-b border-r",
         isCompleted
-          ? "bg-card/30 border-white/5 opacity-60"
-          : "bg-card/60 border-white/10 hover:border-primary/50 hover:bg-card/80",
-        mission.isCustom && !isCompleted && "border-secondary/20 hover:border-secondary/40"
+          ? "border-l-secondary/40 border-secondary/10 opacity-55"
+          : cn(
+              "border-b-border border-r-border hover:border-r-primary/20",
+              mission.isCustom ? "border-l-secondary/70" : "border-l-primary/70"
+            )
       )}
     >
-      {/* Custom badge */}
-      {mission.isCustom && (
-        <div className="absolute top-3 right-3 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-secondary/15 border border-secondary/25 text-secondary/80">
-          custom
-        </div>
-      )}
+      {/* Top amber line (matches glass-panel style) */}
+      <div className={cn(
+        "absolute top-0 left-0 right-0 h-[1px]",
+        isCompleted ? "bg-secondary/25" : "bg-primary/45"
+      )} />
 
-      <div className="flex items-start gap-4">
-        {/* Checkbox */}
+      {/* Difficulty pip cluster — top right */}
+      <div className="absolute top-3 right-3 flex gap-0.5 items-center">
+        {!mission.isCustom ? (
+          Array.from({ length: 3 }).map((_, i) => (
+            <div
+              key={i}
+              className={cn(
+                "w-1.5 h-1.5 rounded-none",
+                i < diff.dots ? diff.bar : "bg-white/10"
+              )}
+            />
+          ))
+        ) : (
+          <span className="text-[8px] font-bold uppercase tracking-[0.15em] text-secondary/70 font-mono border border-secondary/30 px-1.5 py-0.5">CUSTOM</span>
+        )}
+      </div>
+
+      <div className="flex items-start gap-4 p-4">
+        {/* Checkbox — square tactical style */}
         <button
           onClick={() => !isCompleted && onComplete(mission)}
           disabled={isCompleted}
           className={cn(
-            "mt-1 flex-shrink-0 w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all duration-300",
+            "mt-0.5 flex-shrink-0 w-7 h-7 border-2 flex items-center justify-center transition-all duration-200",
             isCompleted
-              ? "bg-primary border-primary text-white"
-              : "border-white/20 text-transparent hover:border-primary group-hover:shadow-[0_0_15px_rgba(168,85,247,0.3)]"
+              ? "bg-secondary border-secondary"
+              : "border-muted-foreground/30 text-transparent hover:border-primary group-hover:border-primary/70"
           )}
         >
-          <Check className="w-4 h-4 stroke-[3]" />
+          <Check className="w-3.5 h-3.5 stroke-[3] text-card" />
         </button>
 
         {/* Content */}
         <div className="flex-1 min-w-0">
           <p className={cn(
-            "text-base font-medium leading-snug transition-all duration-300",
-            isCompleted ? "line-through text-muted-foreground" : "text-white",
-            mission.isCustom && "pr-10"
+            "text-sm font-medium leading-snug pr-8",
+            isCompleted ? "line-through text-muted-foreground" : "text-foreground"
           )}>
             {mission.text}
           </p>
 
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className={cn(
-              "px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border",
-              difficultyColors[mission.difficulty]
-            )}>
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            {/* Difficulty text badge */}
+            <span className={cn("text-[9px] font-bold uppercase tracking-[0.15em] font-mono", diff.label)}>
               {mission.difficulty}
             </span>
-            <span className="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border border-white/10 bg-white/5 text-muted-foreground truncate max-w-[120px]">
+
+            {/* Divider dot */}
+            <span className="text-muted-foreground/30 text-[9px]">·</span>
+
+            {/* Skill */}
+            <span className="text-[9px] font-mono text-muted-foreground uppercase tracking-[0.1em] truncate max-w-[100px]">
               {mission.skill}
             </span>
-            <span className="text-primary font-display font-bold text-sm tracking-wide">
+
+            {/* XP */}
+            <span className={cn(
+              "stat-num font-bold text-xs ml-auto",
+              isCompleted ? "text-secondary" : "text-primary"
+            )}>
               +{mission.xp} XP
             </span>
+          </div>
 
-            <div className="ml-auto flex items-center gap-1.5">
-              {/* Focus button */}
-              {!isCompleted && onFocus && (
+          {/* Action buttons */}
+          {!isCompleted && (onFocus || onDelete) && (
+            <div className="mt-2.5 flex items-center gap-1.5">
+              {onFocus && (
                 <button
                   onClick={() => onFocus(mission)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/15 border border-primary/30 text-primary text-xs font-bold hover:bg-primary/25 transition-colors active:scale-95"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 border border-primary/30 text-primary text-[10px] font-bold font-mono uppercase tracking-widest hover:bg-primary/20 transition-colors active:scale-95"
                 >
-                  <Play className="w-3 h-3 fill-primary" />
+                  <Play className="w-2.5 h-2.5 fill-primary" />
                   Focus
                 </button>
               )}
-
-              {/* Delete button (custom missions only) */}
-              {mission.isCustom && onDelete && !isCompleted && (
+              {mission.isCustom && onDelete && (
                 <button
                   onClick={() => onDelete(mission)}
-                  className="w-7 h-7 rounded-lg flex items-center justify-center bg-red-500/10 border border-red-500/20 text-red-400/70 hover:text-red-400 hover:bg-red-500/20 transition-colors active:scale-95"
+                  className="w-7 h-7 flex items-center justify-center bg-destructive/10 border border-destructive/20 text-destructive/60 hover:text-destructive hover:bg-destructive/20 transition-colors active:scale-95"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-3 h-3" />
                 </button>
               )}
             </div>
-          </div>
+          )}
         </div>
       </div>
 
-      {/* Completion Overlay Flash */}
+      {/* Completion flash */}
       {isCompleted && (
         <motion.div
-          initial={{ opacity: 0.5, scale: 0.95 }}
-          animate={{ opacity: 0, scale: 1.05 }}
-          transition={{ duration: 0.5 }}
-          className="absolute inset-0 bg-primary/20 rounded-2xl pointer-events-none"
+          initial={{ opacity: 0.4 }}
+          animate={{ opacity: 0 }}
+          transition={{ duration: 0.6 }}
+          className="absolute inset-0 bg-secondary/15 pointer-events-none"
         />
       )}
     </motion.div>

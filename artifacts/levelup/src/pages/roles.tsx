@@ -28,13 +28,13 @@ export default function Roles() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: idx * 0.1 }}
-                className="w-full p-6 rounded-3xl glass-panel relative overflow-hidden"
+                className="w-full p-5 glass-panel relative overflow-hidden"
               >
                 <div className={`absolute right-0 top-0 bottom-0 w-40 bg-gradient-to-l ${role.colorFrom} ${role.colorTo} opacity-10 blur-[40px]`} />
                 
                 <div className="flex items-start gap-4 relative z-10 mb-6">
-                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${role.colorFrom} ${role.colorTo} p-[2px] shadow-lg shrink-0`}>
-                    <div className="w-full h-full bg-card rounded-xl flex items-center justify-center">
+                  <div className={`w-12 h-12 bg-gradient-to-br ${role.colorFrom} ${role.colorTo} flex items-center justify-center shrink-0`}>
+                    <div className="w-full h-full flex items-center justify-center">
                       <role.icon className="w-6 h-6 text-white" />
                     </div>
                   </div>

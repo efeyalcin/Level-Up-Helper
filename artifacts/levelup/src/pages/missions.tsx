@@ -138,7 +138,8 @@ export default function Missions() {
       <motion.button
         whileTap={{ scale: 0.93 }}
         onClick={() => setShowCreate(true)}
-        className="fixed bottom-24 right-1/2 translate-x-[175px] w-14 h-14 rounded-2xl bg-gradient-to-br from-secondary to-primary flex items-center justify-center shadow-[0_0_24px_rgba(6,182,212,0.4)] z-40"
+        className="fixed bottom-20 right-1/2 translate-x-[175px] w-12 h-12 bg-primary flex items-center justify-center z-40"
+        style={{ boxShadow: '0 0 20px hsl(38 92% 52% / 0.5)' }}
       >
         <Plus className="w-7 h-7 text-white stroke-[2.5]" />
       </motion.button>

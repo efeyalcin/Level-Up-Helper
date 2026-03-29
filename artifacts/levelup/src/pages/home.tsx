@@ -42,12 +42,11 @@ export default function Home() {
   const completedToday = state.history.some(h => h.date === today);
   const canUseFreeze = (state.streakFreezes || 0) > 0 && state.streak > 0 && !completedToday;
 
-  // Guidance message
   const remaining = dailyMissions.length - completedCount;
   let guidanceMsg = '';
-  if (state.streak > 0 && remaining === 1) guidanceMsg = 'One more mission to keep your streak alive!';
-  else if (remaining > 0 && roleXPProgress >= 70) guidanceMsg = `Close to leveling up ${activeRoleData?.name}!`;
-  else if (remaining > 0 && globalXPProgress >= 80) guidanceMsg = 'Almost at the next global level!';
+  if (state.streak > 0 && remaining === 1) guidanceMsg = 'One more mission to maintain streak.';
+  else if (remaining > 0 && roleXPProgress >= 70) guidanceMsg = `${activeRoleData?.name} level-up incoming.`;
+  else if (remaining > 0 && globalXPProgress >= 80) guidanceMsg = 'Global rank-up imminent.';
 
   const handleFocusComplete = (focusBonus: number) => {
     if (!focusMission) return;
@@ -55,166 +54,168 @@ export default function Home() {
     setFocusMission(null);
   };
 
-  const greeting = (() => {
-    const h = new Date().getHours();
-    if (h < 12) return 'Good Morning,';
-    if (h < 17) return 'Good Afternoon,';
-    return 'Good Evening,';
-  })();
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'MORNING BRIEFING' : hour < 17 ? 'AFTERNOON OPS' : 'EVENING DEBRIEF';
 
   return (
     <MobileLayout>
-      <div className="px-6 pt-12 pb-6 space-y-6">
+      <div className="px-5 pt-10 pb-6 space-y-5">
 
         {/* Header */}
         <header className="flex justify-between items-start">
           <div>
-            <p className="text-muted-foreground text-sm font-medium tracking-wide uppercase">{greeting}</p>
-            <h1 className="text-3xl font-display font-bold text-white text-glow truncate">{state.name}</h1>
-            <div className="inline-flex items-center gap-1.5 mt-1.5 px-3 py-1 bg-primary/10 rounded-full border border-primary/20">
-              <Shield className="w-3.5 h-3.5 text-primary" />
-              <p className="text-primary text-xs font-bold uppercase tracking-wider">{currentTitle}</p>
+            <p className="text-[9px] font-mono font-bold text-primary/60 tracking-[0.25em] uppercase mb-1">// {greeting}</p>
+            <h1 className="text-4xl font-display font-bold text-white text-glow leading-none">{state.name.toUpperCase()}</h1>
+            <div className="inline-flex items-center gap-1.5 mt-2 px-2 py-1 border border-primary/30 bg-primary/8">
+              <Shield className="w-3 h-3 text-primary" />
+              <p className="text-primary text-[9px] font-bold uppercase tracking-[0.2em] font-mono">{currentTitle}</p>
             </div>
           </div>
 
           {/* Streak widget */}
           <div className="flex flex-col items-center gap-1">
-            <div className="flex flex-col items-center justify-center p-3 glass-panel rounded-2xl border-orange-500/20 bg-orange-500/5 min-w-[60px]">
-              <Flame className={cn("w-6 h-6", state.streak > 0 ? "text-orange-500 fill-orange-500/20" : "text-muted-foreground")} />
-              <span className="text-sm font-bold mt-0.5">{state.streak}</span>
-              <span className="text-[9px] text-muted-foreground uppercase tracking-wide">streak</span>
+            <div className={cn(
+              "flex flex-col items-center justify-center py-2 px-3 border-t border-l border-r border-b",
+              state.streak > 0
+                ? "border-t-primary/60 border-l-primary/20 border-r-primary/20 border-b-primary/20 bg-primary/5"
+                : "border-primary/10 bg-card"
+            )}>
+              <Flame className={cn("w-5 h-5", state.streak > 0 ? "text-primary" : "text-muted-foreground")} />
+              <span className="stat-num text-sm font-bold mt-0.5 text-white">{state.streak}</span>
+              <span className="text-[8px] text-muted-foreground/60 uppercase font-mono tracking-wider">STREAK</span>
             </div>
             {(state.streakFreezes || 0) > 0 && (
-              <div className="flex items-center gap-1 text-blue-400">
-                <Snowflake className="w-3 h-3" />
-                <span className="text-[10px] font-bold">{state.streakFreezes}</span>
+              <div className="flex items-center gap-0.5 text-sky-400">
+                <Snowflake className="w-2.5 h-2.5" />
+                <span className="text-[9px] font-bold font-mono">{state.streakFreezes}</span>
               </div>
             )}
           </div>
         </header>
 
-        {/* Streak bonus banner */}
+        {/* Streak bonus alert */}
         {streakBonusLabel && (
           <motion.div
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-orange-500/10 border border-orange-500/25"
+            className="flex items-center justify-between px-4 py-2.5 border border-primary/30 border-t-primary/60 bg-primary/8"
           >
             <div className="flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-orange-400" />
-              <span className="text-sm font-bold text-orange-300">{state.streak}-Day Streak Bonus Active</span>
+              <TrendingUp className="w-3.5 h-3.5 text-primary" />
+              <span className="text-[10px] font-bold text-primary font-mono uppercase tracking-widest">{state.streak}D STREAK ACTIVE</span>
             </div>
-            <span className="text-orange-400 font-bold text-sm">{streakBonusLabel}</span>
+            <span className="stat-num text-primary font-bold text-sm">{streakBonusLabel}</span>
           </motion.div>
         )}
 
-        {/* Streak freeze CTA */}
+        {/* Freeze CTA */}
         {canUseFreeze && (
           <motion.button
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             onClick={useStreakFreeze}
-            className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-blue-500/10 border border-blue-500/25 text-blue-300 hover:bg-blue-500/20 transition-colors"
+            className="w-full flex items-center justify-between px-4 py-2.5 border border-sky-500/25 border-t-sky-500/50 bg-sky-500/5 text-sky-400 hover:bg-sky-500/10 transition-colors"
           >
             <div className="flex items-center gap-2">
-              <Snowflake className="w-4 h-4" />
-              <span className="text-sm font-medium">Protect your streak today</span>
+              <Snowflake className="w-3.5 h-3.5" />
+              <span className="text-[10px] font-mono font-bold uppercase tracking-widest">Protect streak today</span>
             </div>
-            <span className="text-xs font-bold bg-blue-500/20 px-2 py-1 rounded-lg">{state.streakFreezes} freeze{state.streakFreezes !== 1 ? 's' : ''}</span>
+            <span className="stat-num text-xs font-bold border border-sky-500/30 px-2 py-0.5">{state.streakFreezes} FREEZE{state.streakFreezes !== 1 ? 'S' : ''}</span>
           </motion.button>
         )}
 
         {/* Global XP Bar */}
-        <section>
-          <XPBar level={globalLevel} xpProgress={globalXPProgress} title="GLOBAL RANK" />
-        </section>
+        <XPBar level={globalLevel} xpProgress={globalXPProgress} title="GLOBAL RANK" />
 
         {/* Role Selector */}
         {state.selectedRoles.length > 1 && (
-          <section>
-            <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar snap-x">
-              {state.selectedRoles.map(roleId => {
-                const role = ROLES.find(r => r.id === roleId);
-                if (!role) return null;
-                const isActive = state.activeRole === roleId;
-                return (
-                  <button
-                    key={roleId}
-                    onClick={() => setActiveRole(roleId)}
-                    className={cn(
-                      "snap-start shrink-0 flex items-center gap-2 px-4 py-2 rounded-full border transition-all",
-                      isActive
-                        ? "bg-white/10 border-white/20 text-white"
-                        : "bg-transparent border-white/5 text-muted-foreground hover:text-white"
-                    )}
-                  >
-                    <role.icon className="w-4 h-4" />
-                    <span className="text-sm font-medium">{role.name}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
+          <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+            {state.selectedRoles.map(roleId => {
+              const role = ROLES.find(r => r.id === roleId);
+              if (!role) return null;
+              const isActive = state.activeRole === roleId;
+              return (
+                <button
+                  key={roleId}
+                  onClick={() => setActiveRole(roleId)}
+                  className={cn(
+                    "snap-start shrink-0 flex items-center gap-1.5 px-3 py-1.5 border transition-all text-[10px] font-bold font-mono uppercase tracking-widest",
+                    isActive
+                      ? "border-primary/60 border-t-primary bg-primary/10 text-primary"
+                      : "border-white/8 text-muted-foreground hover:text-foreground hover:border-white/15"
+                  )}
+                >
+                  <role.icon className="w-3 h-3" />
+                  {role.name}
+                </button>
+              );
+            })}
+          </div>
         )}
 
         {/* Active Role Card */}
         {activeRoleData && (
-          <section>
-            <div className="glass-panel p-5 rounded-3xl relative overflow-hidden">
-              <div className={`absolute -right-10 -top-10 w-40 h-40 bg-gradient-to-br ${activeRoleData.colorFrom} ${activeRoleData.colorTo} opacity-10 rounded-full blur-[40px]`} />
-              <div className="flex justify-between items-center mb-4 relative z-10">
-                <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${activeRoleData.colorFrom} ${activeRoleData.colorTo} p-[1.5px]`}>
-                    <div className="w-full h-full bg-card rounded-[9px] flex items-center justify-center">
-                      <activeRoleData.icon className="w-5 h-5 text-white" />
-                    </div>
-                  </div>
-                  <div>
-                    <h3 className="font-display font-bold text-lg text-white">{activeRoleData.name}</h3>
-                    <p className="text-xs text-muted-foreground uppercase tracking-widest">Level {roleProgress.level}</p>
-                  </div>
+          <div className="glass-panel p-4 relative overflow-hidden">
+            {/* Cut-corner accent */}
+            <div className="absolute top-0 right-0 w-0 h-0 border-t-[18px] border-r-[18px]"
+              style={{ borderTopColor: 'hsl(38 92% 52% / 0.45)', borderRightColor: 'transparent' }} />
+
+            <div className="flex justify-between items-center mb-3">
+              <div className="flex items-center gap-3">
+                <div className={`w-9 h-9 bg-gradient-to-br ${activeRoleData.colorFrom} ${activeRoleData.colorTo} flex items-center justify-center`}>
+                  <activeRoleData.icon className="w-4.5 h-4.5 text-white" />
                 </div>
-                <div className="text-right">
-                  <span className="text-lg font-display font-bold text-white">{roleXPProgress}<span className="text-sm text-muted-foreground">/100</span></span>
+                <div>
+                  <h3 className="font-display font-bold text-lg text-white uppercase tracking-wide leading-none">{activeRoleData.name}</h3>
+                  <p className="text-[9px] text-muted-foreground font-mono uppercase tracking-widest mt-0.5">Level {roleProgress.level} Operative</p>
                 </div>
               </div>
-              <div className="h-2 w-full bg-black/40 rounded-full overflow-hidden relative z-10">
-                <motion.div
-                  className={`h-full bg-gradient-to-r ${activeRoleData.colorFrom} ${activeRoleData.colorTo}`}
-                  initial={{ width: 0 }}
-                  animate={{ width: `${roleXPProgress}%` }}
-                  transition={{ duration: 1, type: "spring" }}
-                />
+              <div className="text-right">
+                <span className="stat-num text-lg font-bold text-primary">{roleXPProgress}</span>
+                <span className="stat-num text-muted-foreground text-xs">/100</span>
               </div>
             </div>
-          </section>
+
+            <div className="progress-track h-2 w-full">
+              <motion.div
+                className="h-full"
+                style={{
+                  background: `linear-gradient(90deg, hsl(38 92% 45%), hsl(38 92% 58%))`,
+                  boxShadow: '0 0 8px hsl(38 92% 52% / 0.5)',
+                }}
+                initial={{ width: 0 }}
+                animate={{ width: `${roleXPProgress}%` }}
+                transition={{ duration: 0.8, type: 'spring' }}
+              />
+            </div>
+          </div>
         )}
 
-        {/* Guidance message */}
+        {/* Guidance */}
         {guidanceMsg && (
           <motion.div
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex items-center gap-2 px-4 py-3 rounded-xl bg-secondary/10 border border-secondary/20 text-secondary text-sm font-medium"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="flex items-center gap-2 px-4 py-2.5 border border-secondary/25 border-t-secondary/60 bg-secondary/5 text-secondary text-[10px] font-mono font-bold uppercase tracking-widest"
           >
-            <span>💡</span>
+            <span className="text-sm">▶</span>
             <span>{guidanceMsg}</span>
           </motion.div>
         )}
 
         {/* Daily Quests */}
         <section>
-          <div className="flex justify-between items-end mb-4">
-            <div className="flex items-center gap-2">
-              <Target className="w-5 h-5 text-secondary" />
-              <h3 className="text-xl font-display font-bold text-white">Daily Quests</h3>
+          <div className="flex justify-between items-center mb-3">
+            <div className="section-label flex items-center gap-2">
+              <Target className="w-4 h-4 text-primary" />
+              <h3 className="font-display font-bold text-lg text-white uppercase tracking-wide">Daily Ops</h3>
             </div>
             {dailyMissions.length > 0 && (
-              <span className="text-sm font-medium text-muted-foreground">{completedCount}/{dailyMissions.length} done</span>
+              <span className="stat-num text-[10px] font-bold text-muted-foreground font-mono">{completedCount}/{dailyMissions.length}</span>
             )}
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2">
             {dailyMissions.map((mission) => {
               const isCompleted = isMissionCompleted(mission.id, mission.type);
               return (
@@ -231,13 +232,12 @@ export default function Home() {
 
             {allCompleted && (
               <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
+                initial={{ opacity: 0, scale: 0.97 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="text-center p-6 bg-success/10 border border-success/20 rounded-2xl relative overflow-hidden"
+                className="text-center p-5 border border-secondary/30 border-t-secondary/60 bg-secondary/8 relative overflow-hidden"
               >
-                <div className="absolute inset-0 bg-success/5 blur-xl" />
-                <p className="text-success font-bold relative z-10">All daily quests completed! 🎉</p>
-                <p className="text-sm text-success/70 mt-1 relative z-10">You're on fire — keep it up!</p>
+                <p className="text-secondary font-display font-bold text-lg uppercase tracking-wider">All Ops Complete</p>
+                <p className="text-[10px] text-secondary/60 mt-1 font-mono uppercase tracking-widest">Outstanding performance, operative.</p>
               </motion.div>
             )}
           </div>
