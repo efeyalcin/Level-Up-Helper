@@ -273,3 +273,49 @@ export const ROLES: Role[] = [
     ]
   }
 ];
+
+// ── Streak Bonus ────────────────────────────────────────────────────────────
+export function getStreakMultiplier(streak: number): number {
+  if (streak >= 14) return 0.20;
+  if (streak >= 7)  return 0.10;
+  if (streak >= 3)  return 0.05;
+  return 0;
+}
+
+export function getStreakBonusLabel(streak: number): string {
+  if (streak >= 14) return '+20% XP';
+  if (streak >= 7)  return '+10% XP';
+  if (streak >= 3)  return '+5% XP';
+  return '';
+}
+
+// ── Achievements ─────────────────────────────────────────────────────────────
+export interface AchievementDef {
+  id: string;
+  name: string;
+  desc: string;
+  emoji: string;
+  freezeReward: boolean;
+}
+
+export const ACHIEVEMENTS: AchievementDef[] = [
+  { id: 'first-mission',  name: 'First Steps',     desc: 'Complete your first mission',      emoji: '🎯', freezeReward: false },
+  { id: 'missions-10',    name: 'Getting Serious',  desc: 'Complete 10 missions',             emoji: '📜', freezeReward: false },
+  { id: 'missions-25',    name: 'Veteran',          desc: 'Complete 25 missions',             emoji: '🛡️', freezeReward: false },
+  { id: 'missions-50',    name: 'Centurion',        desc: 'Complete 50 missions',             emoji: '⚔️', freezeReward: true  },
+  { id: 'missions-100',   name: 'Legend',           desc: 'Complete 100 missions',            emoji: '🏆', freezeReward: true  },
+  { id: 'streak-3',       name: 'On a Roll',        desc: 'Reach a 3-day streak',             emoji: '🔥', freezeReward: false },
+  { id: 'streak-7',       name: 'Dedicated',        desc: 'Reach a 7-day streak',             emoji: '💪', freezeReward: true  },
+  { id: 'streak-14',      name: 'Unstoppable',      desc: 'Reach a 14-day streak',            emoji: '⚡', freezeReward: true  },
+  { id: 'streak-30',      name: 'Legend Run',       desc: 'Reach a 30-day streak',            emoji: '🌟', freezeReward: true  },
+  { id: 'xp-100',         name: 'Century Club',     desc: 'Earn 100 total XP',                emoji: '💯', freezeReward: false },
+  { id: 'xp-500',         name: 'XP Hoarder',       desc: 'Earn 500 total XP',                emoji: '💰', freezeReward: false },
+  { id: 'xp-1000',        name: 'Power Surge',      desc: 'Earn 1,000 total XP',              emoji: '⚡', freezeReward: true  },
+  { id: 'xp-5000',        name: 'Grand Master',     desc: 'Earn 5,000 total XP',              emoji: '👑', freezeReward: true  },
+  { id: 'explorer',       name: 'Explorer',         desc: 'Join 3 or more roles',             emoji: '🗺️', freezeReward: false },
+  { id: 'role-lvl-5',     name: 'Specialist',       desc: 'Reach Level 5 in any role',        emoji: '🎖️', freezeReward: false },
+  { id: 'role-lvl-10',    name: 'Expert',           desc: 'Reach Level 10 in any role',       emoji: '🌠', freezeReward: true  },
+  { id: 'custom-mission', name: 'Architect',        desc: 'Create your first custom mission', emoji: '🏗️', freezeReward: false },
+  { id: 'focus-1',        name: 'In the Zone',      desc: 'Complete a focus session',         emoji: '🎯', freezeReward: false },
+  { id: 'focus-5',        name: 'Flow State',       desc: 'Complete 5 focus sessions',        emoji: '🧘', freezeReward: true  },
+];

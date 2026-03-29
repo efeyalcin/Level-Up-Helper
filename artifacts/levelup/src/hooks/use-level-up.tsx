@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { Mission, Role, MissionType, ROLES, getLevelFromXP, getXPProgress, getTitle, XP_PER_LEVEL, Difficulty } from '@/lib/game-data';
+import { Mission, Role, MissionType, ROLES, getLevelFromXP, getXPProgress, getTitle, XP_PER_LEVEL, Difficulty, getStreakMultiplier, ACHIEVEMENTS, AchievementDef } from '@/lib/game-data';
 import { format, startOfWeek, differenceInCalendarDays, parseISO } from 'date-fns';
 import confetti from 'canvas-confetti';
 import { useToast } from './use-toast';
@@ -34,6 +34,8 @@ export interface AppState {
   lastActiveDate: string;
   streakFreezes: number;
   customMissions: Mission[];
+  unlockedAchievements: string[];
+  totalFocusSessions: number;
 }
 
 const DEFAULT_STATE: AppState = {
@@ -46,8 +48,10 @@ const DEFAULT_STATE: AppState = {
   history: [],
   streak: 0,
   lastActiveDate: '',
-  streakFreezes: 0,
+  streakFreezes: 2,
   customMissions: [],
+  unlockedAchievements: [],
+  totalFocusSessions: 0,
 };
 
 interface LevelUpContextType {
@@ -68,6 +72,7 @@ interface LevelUpContextType {
   getActiveChallenges: () => Mission[];
   addCustomMission: (m: Omit<Mission, 'id' | 'isCustom'>) => void;
   deleteCustomMission: (id: string) => void;
+  useStreakFreeze: () => void;
   resetProgress: () => void;
 }
 
@@ -99,6 +104,9 @@ export function LevelUpProvider({ children }: { children: React.ReactNode }) {
       
       // backward-compat: ensure new fields exist
       if (!parsed.customMissions) parsed.customMissions = [];
+      if (!parsed.unlockedAchievements) parsed.unlockedAchievements = [];
+      if (parsed.totalFocusSessions === undefined) parsed.totalFocusSessions = 0;
+      if (parsed.streakFreezes === undefined) parsed.streakFreezes = 2;
       setState(parsed);
     } else {
       // Try to migrate from v1
@@ -191,28 +199,77 @@ export function LevelUpProvider({ children }: { children: React.ReactNode }) {
     return state.completedMissions.includes(getMissionKey(missionId, type));
   };
 
+  // Check which new achievements unlock after this action
+  const getNewAchievements = (
+    newGlobalXP: number,
+    newHistoryLength: number,
+    newStreak: number,
+    newRoleProgress: Record<string, RoleProgress>,
+    newFocusSessions: number,
+    customMissionsCount: number,
+    selectedRolesCount: number,
+    alreadyUnlocked: string[]
+  ): AchievementDef[] => {
+    const already = new Set(alreadyUnlocked);
+    const checks: [string, boolean][] = [
+      ['first-mission',  newHistoryLength >= 1],
+      ['missions-10',    newHistoryLength >= 10],
+      ['missions-25',    newHistoryLength >= 25],
+      ['missions-50',    newHistoryLength >= 50],
+      ['missions-100',   newHistoryLength >= 100],
+      ['streak-3',       newStreak >= 3],
+      ['streak-7',       newStreak >= 7],
+      ['streak-14',      newStreak >= 14],
+      ['streak-30',      newStreak >= 30],
+      ['xp-100',         newGlobalXP >= 100],
+      ['xp-500',         newGlobalXP >= 500],
+      ['xp-1000',        newGlobalXP >= 1000],
+      ['xp-5000',        newGlobalXP >= 5000],
+      ['explorer',       selectedRolesCount >= 3],
+      ['role-lvl-5',     Object.values(newRoleProgress).some(r => r.level >= 5)],
+      ['role-lvl-10',    Object.values(newRoleProgress).some(r => r.level >= 10)],
+      ['custom-mission', customMissionsCount > 0],
+      ['focus-1',        newFocusSessions >= 1],
+      ['focus-5',        newFocusSessions >= 5],
+    ];
+    return checks
+      .filter(([id, cond]) => cond && !already.has(id))
+      .map(([id]) => ACHIEVEMENTS.find(a => a.id === id)!)
+      .filter(Boolean);
+  };
+
   const completeMission = (mission: Mission, roleId: string, focusBonus = 0) => {
     const key = getMissionKey(mission.id, mission.type);
     if (state.completedMissions.includes(key)) return;
 
     const today = format(new Date(), 'yyyy-MM-dd');
     let newStreak = state.streak;
-    
-    // Check if streak should increase (first mission of the day)
-    const hasCompletedToday = state.history.some(h => h.date === today);
-    if (!hasCompletedToday) {
-      newStreak += 1;
-    }
 
-    const totalXP = mission.xp + focusBonus;
-    const newGlobalXP = state.globalXP + totalXP;
+    const hasCompletedToday = state.history.some(h => h.date === today);
+    if (!hasCompletedToday) newStreak += 1;
+
+    // Apply streak multiplier (after streak increments)
+    const streakMult = getStreakMultiplier(newStreak);
+    const baseXP = mission.xp + focusBonus;
+    const streakBonusXP = Math.round(baseXP * streakMult);
+    const finalXP = baseXP + streakBonusXP;
+
+    const newGlobalXP = state.globalXP + finalXP;
     const newGlobalLevel = getLevelFromXP(newGlobalXP);
-    
+
     const roleProg = state.roleProgress[roleId] || { xp: 0, level: 1, skillXP: {} };
-    const newRoleXP = roleProg.xp + totalXP;
+    const newRoleXP = roleProg.xp + finalXP;
     const newRoleLevel = getLevelFromXP(newRoleXP);
     const newSkillXP = { ...roleProg.skillXP };
-    newSkillXP[mission.skill] = (newSkillXP[mission.skill] || 0) + totalXP;
+    newSkillXP[mission.skill] = (newSkillXP[mission.skill] || 0) + finalXP;
+
+    const newRoleProgress = {
+      ...state.roleProgress,
+      [roleId]: { xp: newRoleXP, level: newRoleLevel, skillXP: newSkillXP }
+    };
+
+    const newFocusSessions = state.totalFocusSessions + (focusBonus > 0 ? 1 : 0);
+    const newHistoryLength = state.history.length + 1;
 
     const historyEntry: CompletedMission = {
       id: crypto.randomUUID(),
@@ -226,6 +283,14 @@ export function LevelUpProvider({ children }: { children: React.ReactNode }) {
       timestamp: Date.now()
     };
 
+    // Determine new achievements
+    const newAchievements = getNewAchievements(
+      newGlobalXP, newHistoryLength, newStreak, newRoleProgress,
+      newFocusSessions, (state.customMissions || []).length, state.selectedRoles.length,
+      state.unlockedAchievements || []
+    );
+    const freezeRewards = newAchievements.filter(a => a.freezeReward).length;
+
     setState(prev => ({
       ...prev,
       globalXP: newGlobalXP,
@@ -233,15 +298,21 @@ export function LevelUpProvider({ children }: { children: React.ReactNode }) {
       lastActiveDate: today,
       completedMissions: [...prev.completedMissions, key],
       history: [historyEntry, ...prev.history].slice(0, 500),
-      roleProgress: {
-        ...prev.roleProgress,
-        [roleId]: {
-          xp: newRoleXP,
-          level: newRoleLevel,
-          skillXP: newSkillXP
-        }
-      }
+      roleProgress: newRoleProgress,
+      totalFocusSessions: newFocusSessions,
+      unlockedAchievements: [...(prev.unlockedAchievements || []), ...newAchievements.map(a => a.id)],
+      streakFreezes: (prev.streakFreezes || 0) + freezeRewards,
     }));
+
+    // Toast achievements first
+    newAchievements.forEach(a => {
+      setTimeout(() => toast({
+        title: `${a.emoji} Achievement Unlocked!`,
+        description: `${a.name}${a.freezeReward ? ' — +1 Freeze Token!' : ''}`,
+        duration: 4000,
+        className: 'bg-card border-yellow-500/40 text-foreground',
+      }), 300);
+    });
 
     if (newGlobalLevel > globalLevel) {
       triggerLevelUp(newGlobalLevel, 'global');
@@ -249,14 +320,26 @@ export function LevelUpProvider({ children }: { children: React.ReactNode }) {
       const roleName = ROLES.find(r => r.id === roleId)?.name;
       triggerLevelUp(newRoleLevel, 'role', roleName);
     } else {
+      const parts: string[] = [];
+      if (focusBonus > 0) parts.push(`${focusBonus} focus`);
+      if (streakBonusXP > 0) parts.push(`${streakBonusXP} streak`);
       toast({
-        title: focusBonus > 0 ? `+${totalXP} XP (Focus Bonus!)` : `+${totalXP} XP`,
-        description: focusBonus > 0
-          ? `${mission.xp} mission + ${focusBonus} focus bonus in ${mission.skill}.`
-          : `Gained ${totalXP} XP in ${mission.skill}.`,
+        title: `+${finalXP} XP${parts.length ? ` (${parts.join(' + ')})` : ''}`,
+        description: `Earned in ${mission.skill}.`,
         duration: 2500,
       });
     }
+  };
+
+  const useStreakFreeze = () => {
+    if ((state.streakFreezes || 0) <= 0) return;
+    const today = format(new Date(), 'yyyy-MM-dd');
+    setState(prev => ({
+      ...prev,
+      streakFreezes: (prev.streakFreezes || 1) - 1,
+      lastActiveDate: today,
+    }));
+    toast({ title: '🧊 Streak Freeze Used!', description: 'Your streak is safe for today.', duration: 3000 });
   };
 
   const getRoleProgress = (roleId: string) => {
@@ -328,6 +411,7 @@ export function LevelUpProvider({ children }: { children: React.ReactNode }) {
         getActiveChallenges,
         addCustomMission,
         deleteCustomMission,
+        useStreakFreeze,
         resetProgress
       }}
     >
